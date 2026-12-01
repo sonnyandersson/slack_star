@@ -2,7 +2,7 @@
 
 <!-- spevi:meta
 doc_id: 239
-doc_status: backlog
+doc_status: in_progress
 doc_type: action_spec
 lifecycle_class: task
 areas: [implementation_delivery, client_requirements, slack_api_sync]
@@ -76,9 +76,13 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
 ## Plan
 
-- [ ] **Establish the external repository and pinned toolchain**
+- [!] **Establish the external repository and pinned toolchain**
 
   Create `C:\Projects\SlackClient`, initialize Git, link it to workspace 27, install the repository instructions, pin Node.js 26.14.0 and npm, and commit only source/configuration files. Obtain the official portable runtime for local verification if the machine's active Node version remains older.
+
+- [ ] @user **Complete the one-time SpecViber sign-in for repository linking**
+
+  Have SpecViber send a six-digit code to the preferred account email and provide the code in chat, or sign in directly and say when the workspace has loaded. This enables the agent to add `C:\Projects\SlackClient` to workspace 27; no application files or credentials need to be created manually.
 
 - [ ] **Define fail-closed configuration and report contracts**
 
@@ -116,10 +120,6 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
   Ask the workspace security/data owner how long local message cache and drafts may remain and what disconnect/uninstall must erase. Record the decision and owner in a comment; never post message content or credentials.
 
-- [ ] **Run the complete simulated verification locally**
-
-  Install from the lockfile with the pinned runtime, execute all automated tests and mocked CLI journeys, inspect generated reports, and prove that failure paths emit only the allowlisted schema.
-
 - [ ] **Run the approved two-user live pilot**
 
   After both user-owned prerequisites are complete, execute the runbook for A and B: OAuth/refresh/relogin, discovery, read-field comparison, two-way messages, threads, edit/delete observation, read cursor where approved, reconnect, pagination, simulated 429, revocation, access loss, and two-client measurements. Record redacted evidence only.
@@ -132,7 +132,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
 - [ ] **Verify the reproducible build and dependency baseline**
 
-  From a clean checkout with Node.js 26.14.0, run lockfile install, tests, syntax/lint checks, and dependency audit. Expect deterministic success or a recorded, risk-assessed exception; record versions and command results in the POC report.
+  From a clean checkout with Node.js 26.14.0, run lockfile install, all automated tests and mocked CLI journeys, syntax/lint checks, and dependency audit; inspect generated reports and prove that failure paths emit only the allowlisted schema. Expect deterministic success or a recorded, risk-assessed exception; record versions and command results in the POC report.
 
 - [ ] **Verify repository, credential, and diagnostic leak boundaries**
 
