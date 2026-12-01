@@ -2,7 +2,7 @@
 
 <!-- spevi:meta
 doc_id: 238
-doc_status: todo
+doc_status: in_progress
 doc_type: action_spec
 lifecycle_class: task
 areas: [implementation_delivery, client_requirements, slack_api_sync]
@@ -11,6 +11,7 @@ relations:
   - depends_on: D235
   - depends_on: D231
   - references: D234
+  - part_of_by: D239
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
@@ -88,7 +89,7 @@ There are no circular dependencies. UI children may be authored after the live g
 
 **Scope:** reconcile the project entry point, create the external code repository, pin the toolchain, implement secure PKCE callback and Windows credential storage boundaries, build redacted Slack diagnostics and simulated API tests, obtain and record the organizational retention requirement, then run and document the two-user decision gate when the approved app is available. The proof-of-concept report is the durable record for the live fields, latency, scopes, read-state behavior, isolation, revocation, and retention decision.
 
-- [ ] **Write and carry out the foundation and API proof-of-concept child spec** >>
+- [~] **Write and carry out the foundation and API proof-of-concept child spec** >> #D239
 
 ### 2. Secure local service and data core
 
