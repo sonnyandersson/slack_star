@@ -15,21 +15,25 @@ content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
 
-> **Type** Guide  
-> **Status** Draft  
-> **Version** 0.1  
-> **Date** 2026-12-01  
+> **Type** Guide
+>
+> **Status** Draft
+>
+> **Version** 0.2
+>
+> **Date** 2026-12-01
+>
 > **Area** Slack API and synchronization
 
 ## Overview
 
-Use this runbook to approve an internal Slack app and test whether a local Windows client can authenticate two users, discover their conversations, and exchange messages reliably. The administrator can review the scope request now. Run the tests after the diagnostic client is available and the administrator has approved the environment.
+Use this runbook to approve an internal Slack app and test whether a local Windows client can authenticate two users, discover their conversations, and exchange messages reliably. The pilot command-line client is available locally and has passed offline tests. Run it against Slack after the administrator has approved the environment.
 
 ## Administrator review
 
 1. Select an approved test workspace, two consenting Slack users (A and B), and dedicated test conversations containing synthetic messages. Include a shared DM, a group DM and a member channel where available. Arrange one private fixture visible only to A for the isolation check. Use a Slack Connect fixture only if its participants and administrators have approved the test.
 2. Approve an internal Slack app with PKCE and token rotation. Slack treats a PKCE-enabled `localhost` redirect as a desktop redirect and accepts user scopes only. PKCE changes the app to a public client. Confirm that the app's registered callback exactly matches the diagnostic client's URL, including its port and path. [Slack PKCE documentation](https://docs.slack.dev/authentication/using-pkce/)
-3. Review the read-only manifest below. The callback is a proposed pilot value for the diagnostic client. Align both sides before enabling the app. Each tester authorizes through Slack on their own Windows account. Enter credentials only in the service that requests them.
+3. Review the read-only manifest below. The diagnostic client uses the callback shown. Each tester authorizes through Slack on their own Windows account. Enter credentials only in the service that requests them.
 4. Ask the workspace security or data owner to confirm local message and draft retention, and what disconnect and uninstall must remove. Record the approved policy and owner in the pilot report. Begin write testing only after the administrator has approved the added scopes and specified the writable test destinations.
 
 ## Read-only manifest
@@ -69,6 +73,21 @@ For the write stage, retain the approved read scopes and add `chat:write` to `oa
 
 ## Two-user test sequence
 
+From the local `C:\Projects\SlackClient` directory, use Node.js 26.14.0 and npm 11.21.3. Run `npm ci` and `npm test`. Copy `slackclient.example.json` to `slackclient.local.json` for the tester and set the approved app client ID, workspace ID and expected user ID. Add `testChannel` for the approved fixture and `writeScopes` only after review. Git ignores the local config. Slack user credentials are stored with Windows DPAPI outside the repository.
+
+| Action | Command after `npm run pilot --` |
+|---|---|
+| Authorize read-only | `connect` |
+| Authorize with approved write scopes | `connect --write` |
+| Collect membership counts and fixture observations | `inspect` |
+| Measure detection of a known fixture message | `watch <message-timestamp>` |
+| Send one synthetic marker | `send --confirm` |
+| Reply to a fixture thread | `send --confirm <parent-timestamp>` |
+| Mark an observed fixture message | `mark --confirm <observed-timestamp>` |
+| Remove this local credential | `disconnect` |
+
+Use Slack timestamps in seconds with six fractional digits, as returned by the test tooling or derived from the synthetic message permalink. The `watch` report measures age at detection and elapsed time since the command started. Start samples promptly after the send and record any operator delay. The process exits with code 2 for an unobserved watch target, ambiguous send, or unconfirmed cursor.
+
 1. **Connect and rotate.** Start one client per tester on separate Windows accounts. Complete OAuth and verify that `auth.test` matches the intended identity and workspace. Test refresh with concurrent reads and restart the client. Record rotation, restart, and reauthorization outcomes individually.
 2. **Discover and compare.** Page through member conversations for A and B. Compare list and info responses for each available conversation type. Record which responses contain `last_read` and `unread_count`, whether closed DMs appear, and what happens for approved Slack Connect fixtures. Check latest message ordering with both incoming and outgoing synthetic messages. Open one fixture in original Slack and compare subsequent diagnostic observations. Record missing fields as unknown.
 3. **Send and read.** After scope approval, A sends a unique synthetic marker to the designated fixture. Verify authorship in original Slack and receipt in B's diagnostics. Repeat from B and send a thread reply. Compare thread activity before and after the reply. Edit and delete synthetic messages in original Slack, then observe whether a subsequent history check reflects the change. For each approved cursor test, mark an observed message and compare the resulting state in both clients. Reconcile ambiguous sends against history before any manual retry.
@@ -98,4 +117,4 @@ Proceed to UI implementation only after both users authenticate successfully, tw
 - [API research](../../API_RESEARCH.md)
 
 ---
-Version 0.1 · 2026-12-01
+Version 0.2 · 2026-12-01

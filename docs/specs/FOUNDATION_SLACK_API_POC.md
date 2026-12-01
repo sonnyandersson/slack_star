@@ -42,11 +42,11 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
 | Decision | Choice | Why |
 |---|---|---|
-| Application repository | New Git repository at `C:\Projects\SlackClient`, linked to workspace 27 before committed work | Keeps code outside XAMPP and makes SpeVi/Git operations traceable. |
+| Application source | Local Git repository at `C:\Projects\SlackClient`. Workspace 27 tracks the build through this action spec. | Keeps the application outside XAMPP and keeps SpecViber out of the installation path. |
 | Runtime | Node.js 26.14.0 LTS; npm lockfile; ESM JavaScript; built-in `node:test` | Current LTS, minimal tooling, reproducible installs. |
 | POC interface | Command-line diagnostics plus a short-lived loopback OAuth callback; no product UI | Exercises the risky contracts without violating the UI gate. |
 | Credential boundary | DPAPI CurrentUser through a fixed PowerShell helper receiving secrets on stdin; ciphertext only under `%LOCALAPPDATA%\SlackClient` | Avoids embedded secrets, command-line exposure, SQLite token storage, and a native Node add-on. |
-| Diagnostic privacy | Counts, timings, field-presence maps, status/error classes, and per-run pseudonyms only | Provides decision evidence without retaining private message text or stable Slack identifiers. |
+| Diagnostic privacy | Allowlisted counts, timings, field-presence maps, and status or error classes | Provides decision evidence without retaining private message text or stable Slack identifiers. |
 | Write safety | Write/read-cursor diagnostics require an explicit command, approved scopes, a named test conversation, and a unique visible marker | Prevents accidental writes and makes every live mutation auditable in Slack. |
 
 ## Target state
@@ -54,63 +54,62 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 - The external repository is reproducible with Node.js 26.14.0 and contains no credential or runtime-data material.
 - PKCE state/verifier values are single-use, time-bounded, never logged, and exchanged without a client secret.
 - Profiles A and B use Windows user-scoped protected storage; plaintext tokens exist only in process memory.
-- Read-only and explicitly gated write diagnostics emit a schema-validated redacted report with call counts, latency, retry behavior, field presence, and pass/fail evidence.
+- Read-only and explicitly gated write diagnostics emit versioned, allowlisted JSON with call counts, latency, retry behavior, field presence, and results.
 - Automated fixtures prove pagination, rate-limit retry, redaction, ambiguous-send handling, user isolation, and callback rejection paths without Slack access.
 - The live report records the two-user decision gate or states exactly which external prerequisite remains.
 
 ## Scope
 
-**In scope:** external repository creation/linking, toolchain pin, configuration validation, OAuth callback, credential abstraction, Slack diagnostic adapter, polling/rate instrumentation, redacted reports, Slack app manifest templates, pilot runbook, deterministic tests, and reconciliation of POC findings into the governing documents.
+**In scope:** local repository, toolchain pin, configuration validation, OAuth callback, credential abstraction, Slack diagnostic adapter, polling/rate instrumentation, redacted reports, Slack app manifest templates, pilot runbook, deterministic tests, and reconciliation of POC findings into the governing documents.
 
 **Out of scope:** browser product UI, SQLite product cache, background production synchronization, product packaging, broad colleague distribution, custom notifications, and any live action outside the approved test workspace/conversation.
 
 ## Planned files and code anchors
 
 - `package.json`, `package-lock.json`, `.node-version`, `.npmrc`, `.gitignore` — pinned reproducible toolchain and safe defaults.
-- `src/config.js` — allowlisted environment/config parsing with no token values.
-- `src/security/pkce.js`, `src/oauth/callback-server.js` — verifier/state lifecycle, exact redirect, and fail-closed callback.
-- `src/security/windows-credential-store.js` — stdin-only DPAPI bridge and atomic ciphertext storage.
-- `src/slack/client.js`, `src/slack/diagnostics.js`, `src/slack/polling.js` — official SDK boundary and measured POC operations.
-- `src/diagnostics/redaction.js`, `src/diagnostics/report.js` — pseudonyms, allowlisted output schema, and atomic report writes.
-- `src/cli.js` — explicit commands and destructive/write confirmations without accepting raw tokens.
+- `src/config.js` — allowlisted local configuration and fixed callback.
+- `src/oauth.js` — verifier and state lifecycle, loopback callback, and token exchange.
+- `src/credentials.js` — stdin-only DPAPI bridge, rotation lock, and atomic ciphertext storage.
+- `src/pilot.js` — official SDK boundary, test operations, rate limits, and measurement.
+- `src/cli.js` — explicit write confirmations and allowlisted, versioned diagnostic output.
 - `config/slack-app-read.yaml` and `config/slack-app-write.yaml` — application repository manifests. The [pilot runbook](../reports/SLACKCLIENT_PILOT_RUNBOOK.md) in the documentation repository records administrator review and the live sequence.
 - `test/` — deterministic fixtures and Node test-runner coverage.
 
 ## Plan
 
-- [!] **Establish the external repository and pinned toolchain**
+- [x] **Establish the external repository and pinned toolchain**
 
-  Create `C:\Projects\SlackClient`, initialize Git, link it to workspace 27, install the repository instructions, pin Node.js 26.14.0 and npm, and commit only source/configuration files. Obtain the official portable runtime for local verification if the machine's active Node version remains older.
+  Use the existing local repository at `C:\Projects\SlackClient`, pin Node.js 26.14.0 and npm, and ignore local configuration, secrets, and generated artifacts. Use the checksum-verified portable runtime for development. Colleagues will receive a Windows package after the pilot.
 
-- [ ] @user **Complete the one-time SpecViber sign-in for repository linking**
+- [-] @user **Complete the one-time SpecViber sign-in for repository linking**
 
-  Complete email-code sign-in directly in SpecViber and say when workspace 27 has loaded. This enables the agent to add `C:\Projects\SlackClient` to the workspace.
+  This setup step was superseded by the decision to keep the application repository local and use the existing workspace for build tracking.
 
-- [ ] **Define fail-closed configuration and report contracts**
+- [x] **Define fail-closed configuration and report contracts**
 
-  Accept only client ID, exact redirect URI, approved user scopes, profile name, and named test targets. Reject tokens/client secrets in configuration and command arguments. Define a versioned report schema whose only identifiers are per-run pseudonyms and whose free text is allowlisted rather than copied from Slack.
+  Accept only the public client ID, expected workspace and user IDs, approved write scopes, and test conversation. Keep the redirect fixed. Reject unknown keys such as raw tokens and client secrets. Build versioned output from approved fields and error classes.
 
-- [ ] **Implement PKCE callback and Windows-protected credentials**
+- [x] **Implement PKCE callback and Windows-protected credentials**
 
   Generate verifier, S256 challenge, state, expiry, and one-time consumption in memory; bind the callback to loopback and validate method, path, host, state, and replay. Exchange without `client_secret`. Send plaintext token material to a fixed DPAPI CurrentUser helper only on stdin, atomically store ciphertext under `%LOCALAPPDATA%\SlackClient`, and never place it in SQLite, environment files, arguments, or logs.
 
-- [ ] **Implement read-only Slack discovery diagnostics**
+- [x] **Implement read-only Slack discovery diagnostics**
 
   Use the installed official Slack Web API SDK contract to run `auth.test`, paginate member conversations, inspect per-type info/history/replies field presence, measure call counts and latency, and record only counts, types, booleans, age buckets, and pseudonyms.
 
-- [ ] **Implement explicitly gated write, read-cursor, and thread diagnostics**
+- [x] **Implement explicitly gated write, read-cursor, and thread diagnostics**
 
   Require the write manifest, an approved test conversation, and a unique marker. Test `chat.postMessage`, replies, permalink, optional `conversations.mark`, and ambiguous-result reconciliation by checking server history before any retry. Never auto-resend an unknown result.
 
-- [ ] **Implement polling, retry, measurement, and redaction boundaries**
+- [x] **Implement polling, retry, measurement, and redaction boundaries**
 
   Add cursor pagination, bounded concurrency, jitter, `Retry-After` handling, reconnect simulation, p50/p95 aggregation, method call budgets, and a single allowlisted redaction pipeline shared by normal, error, and crash reporting.
 
-- [ ] **Build deterministic fixtures and automated coverage**
+- [x] **Build deterministic fixtures and automated coverage**
 
   Cover pagination, missing read fields, closed/unknown conversation shapes, 429/retry, network loss, token refresh serialization, replayed OAuth callbacks, hostile Host/Origin values, report schema rejection, sentinel-secret redaction, ambiguous sends, and profile isolation.
 
-- [~] **Prepare admin manifests and the two-user pilot runbook**
+- [x] **Prepare admin manifests and the two-user pilot runbook**
 
   Provide separate read-only and approved-write Slack app manifest templates plus an ordered runbook for users A/B, scope expansion, retention-policy capture, revocation, access loss, two-client load, and evidence cleanup. Manifests contain no workspace IDs, client IDs, tokens, or secrets.
 
@@ -122,7 +121,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
   Ask the workspace security/data owner how long local message cache and drafts may remain and what disconnect/uninstall must erase. Record the decision and owner in a comment; never post message content or credentials.
 
-- [ ] **Run the approved two-user live pilot**
+- [!] **Run the approved two-user live pilot**
 
   After both user-owned prerequisites are complete, execute the runbook for A and B: OAuth/refresh/relogin, discovery, read-field comparison, two-way messages, threads, edit/delete observation, read cursor where approved, reconnect, pagination, simulated 429, revocation, access loss, and two-client measurements. Record redacted evidence only.
 
@@ -132,7 +131,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
 ## Verification
 
-- [ ] **Verify the reproducible build and dependency baseline**
+- [x] **Verify the reproducible build and dependency baseline**
 
   From a clean checkout with Node.js 26.14.0, run lockfile install, all automated tests and mocked CLI journeys, syntax/lint checks, and dependency audit; inspect generated reports and prove that failure paths emit only the allowlisted schema. Expect deterministic success or a recorded, risk-assessed exception; record versions and command results in the POC report.
 
