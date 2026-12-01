@@ -1,0 +1,25 @@
+{
+    "generator": "spevi-codex-delivery-v1",
+    "files": {
+        ".agents/skills/specviber-action-spec/SKILL.md": "31af20658cca5f57b5515e52c070d2643ef75578c5708c3f61ec9812368b07de",
+        ".agents/skills/specviber-doc-audit/SKILL.md": "a2798624d3e98d29e529bb224cefe88883d1f9d9588889f63454c76123c7e4ca",
+        ".agents/skills/specviber-doc-extract/SKILL.md": "c1209c120212173e29359fbc0209c8190b3841e0940367c8ef0c5657a4f475d2",
+        ".agents/skills/specviber-doc-manager/SKILL.md": "5a064f22cd687f5fd91d03f9ae312034fb850ad799363c2be7f6e5f3aa4f71be",
+        ".agents/skills/specviber-doc-manager/references/auth-and-session.md": "66974c1ae5a996d39806bb6eebc21217daf3efdf0cfd29cd2d251a3484792f41",
+        ".agents/skills/specviber-doc-manager/references/batch-ops-detail.md": "3e27c4387d87cbc07fdc443ba6e289b9625efc5d1f068827706395a2070a3ae8",
+        ".agents/skills/specviber-doc-manager/references/checklists-sync.md": "e991171728bea787308936da2a98919c94218f12d77c9fa7fd8350f97e9ac3ad",
+        ".agents/skills/specviber-doc-manager/references/dev-api-reference.md": "6b290d0716eab22f33bdfddb7136d65a0f4b62ef7f7fe62f75a96fcfb91dabce",
+        ".agents/skills/specviber-doc-manager/references/lookup-taxonomy.md": "0145ebfb24c5c2d1aca89dd507ea7b61434aeffbaf41febb615352dba5c4bef8",
+        ".agents/skills/specviber-doc-manager/references/metadata-values.md": "bf5b6157a315f6b6f3b1c19ff81ab0e2bea4d157e2d74faf8ea8a3385d31183f",
+        ".agents/skills/specviber-doc-manager/references/operations-reference.md": "e5a6845f46603037835b2b168d9556fc5dcb43520a4c4246237d1d56e7284167",
+        ".agents/skills/specviber-doc-manager/references/search-and-filter.md": "19d1d71dfef37af754baecc54d9253bbc32e07b6d00b89bc81c8f29c68d3cd34",
+        ".agents/skills/specviber-doc-manager/references/sub-agent-prompts.md": "f3a0aaac0adefbbbc140174b7a62a2e84c779e3e11cd4d5728f0f28e48b022b8",
+        ".agents/skills/specviber-doc-manager/references/task-tags.md": "6b5ae765895022efbe47ee0fe91d12ceb2eb594e07255439fa4a31657e1e7a88",
+        ".agents/skills/specviber-doc-manager/references/workflow-recipes.md": "144381196cac440f4be145c0532d57ba278ee83468f51a5fbd9351d98f68465f",
+        ".agents/skills/specviber-doc-manager/references/write-endpoints.md": "6870f1959e29d5594e4a29928d67789bcd54e1437da05e58eae7f5ecd60d3f06",
+        ".agents/skills/specviber-doc-relations/SKILL.md": "fbbe3096d90261da263c541afbca15f1a9494a544d7303c5557e8ec694844344",
+        ".agents/skills/specviber-doc-writer/SKILL.md": "121ff72bf5ea0c070934b53064e1edeaade54fcafb658332209eaccfc6f6a46c",
+        ".agents/skills/specviber-project-overview/SKILL.md": "21e7f62b33e72ba175b5fa6ca0c4004854cddc7328025752802e8626c4927899",
+        ".agents/skills/specviber-terminology/SKILL.md": "8895ec1a47e2150a63fa0c13031b2e5f1d7036f508b20d5f4dde2b5182b5e3dd"
+    }
+}

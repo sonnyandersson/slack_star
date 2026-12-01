@@ -1,4 +1,19 @@
 # SlackClient
+
+<!-- spevi:meta
+doc_id: 234
+doc_status: active
+doc_type: guide
+lifecycle_class: living
+areas: [client_requirements]
+relations:
+  - references: D231
+  - references: D235
+  - references: D232
+  - references_by: D236
+content_updated: 2026-12-01
+meta_updated: 2026-12-01
+-->
 Alternativ lokal Slack-klient för Windows, initialt för kollegor i samma arbetsyta. Status 2026-12-01: förstudie och specifikation, ingen implementation eller installation.
 
 ## Mål

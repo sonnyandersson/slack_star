@@ -1,4 +1,19 @@
 # API-förstudie
+
+<!-- spevi:meta
+doc_id: 231
+doc_status: completed
+doc_type: report
+lifecycle_class: one-time
+areas: [slack_api_sync]
+relations:
+  - references_by: D234
+  - depends_on_by: D235
+  - depends_on_by: D232
+  - references_by: D236
+content_updated: 2026-12-01
+meta_updated: 2026-12-01
+-->
 Datum: 2026-12-01. Dokumentgranskning, inte live-test. Samtliga referenser nedan är officiella Slack-källor.
 
 ## Beslut och bevisläge

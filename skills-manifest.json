@@ -1,0 +1,120 @@
+{
+    "manifest_version": 1,
+    "generated_by": "build_skills_manifest.php",
+    "package_version": "0.28.0",
+    "updated": "2026-11-30T11:13:50Z",
+    "skills": {
+        "specviber-action-spec": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-action-spec/SKILL.md",
+            "content_hash": "sha256:766137dd1d2277f772bb62d49408e1ff3b9f14ae8a7cd0016b30a8e2f863642b",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        },
+        "specviber-doc-audit": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-doc-audit/SKILL.md",
+            "content_hash": "sha256:59bcf62e369014ff613c111b5f7c14b691b9e362aad23142f69b5848ab43a536",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        },
+        "specviber-doc-extract": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-doc-extract/SKILL.md",
+            "content_hash": "sha256:7103dd59a9aa74570df03d9c70e4ae74728b206882498d0f9c878e824d6e4acb",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        },
+        "specviber-doc-manager": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-doc-manager/SKILL.md",
+            "content_hash": "sha256:1430606ada343a06b3f92e47e15a888a6224729e3805945a8b8717597a58ed00",
+            "min_mcp_version": "0.28.0",
+            "references": [
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/auth-and-session.md",
+                    "content_hash": "sha256:66974c1ae5a996d39806bb6eebc21217daf3efdf0cfd29cd2d251a3484792f41"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/batch-ops-detail.md",
+                    "content_hash": "sha256:3e27c4387d87cbc07fdc443ba6e289b9625efc5d1f068827706395a2070a3ae8"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/checklists-sync.md",
+                    "content_hash": "sha256:e991171728bea787308936da2a98919c94218f12d77c9fa7fd8350f97e9ac3ad"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/dev-api-reference.md",
+                    "content_hash": "sha256:6b290d0716eab22f33bdfddb7136d65a0f4b62ef7f7fe62f75a96fcfb91dabce"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/lookup-taxonomy.md",
+                    "content_hash": "sha256:0145ebfb24c5c2d1aca89dd507ea7b61434aeffbaf41febb615352dba5c4bef8"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/metadata-values.md",
+                    "content_hash": "sha256:bf5b6157a315f6b6f3b1c19ff81ab0e2bea4d157e2d74faf8ea8a3385d31183f"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/operations-reference.md",
+                    "content_hash": "sha256:e5a6845f46603037835b2b168d9556fc5dcb43520a4c4246237d1d56e7284167"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/search-and-filter.md",
+                    "content_hash": "sha256:19d1d71dfef37af754baecc54d9253bbc32e07b6d00b89bc81c8f29c68d3cd34"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/sub-agent-prompts.md",
+                    "content_hash": "sha256:f3a0aaac0adefbbbc140174b7a62a2e84c779e3e11cd4d5728f0f28e48b022b8"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/task-tags.md",
+                    "content_hash": "sha256:6b5ae765895022efbe47ee0fe91d12ceb2eb594e07255439fa4a31657e1e7a88"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/workflow-recipes.md",
+                    "content_hash": "sha256:144381196cac440f4be145c0532d57ba278ee83468f51a5fbd9351d98f68465f"
+                },
+                {
+                    "path": ".github/skills/specviber-doc-manager/references/write-endpoints.md",
+                    "content_hash": "sha256:6870f1959e29d5594e4a29928d67789bcd54e1437da05e58eae7f5ecd60d3f06"
+                }
+            ]
+        },
+        "specviber-doc-relations": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-doc-relations/SKILL.md",
+            "content_hash": "sha256:e05622a865b9f259e4a4e106f56a99586f6f1531f36933498a1800280ccf00f0",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        },
+        "specviber-doc-writer": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-doc-writer/SKILL.md",
+            "content_hash": "sha256:e49c0cc07a711ead87c558cd3fccd4a892e6c9eafa8118a72b6b6516d675d31f",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        },
+        "specviber-project-overview": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-project-overview/SKILL.md",
+            "content_hash": "sha256:b5fe47cd01bb45370a93158d7ce0039b1d7e6b67eb5888cd9bc98ddc9cf8c45e",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        },
+        "specviber-terminology": {
+            "version": "0.28.0",
+            "file": ".github/skills/specviber-terminology/SKILL.md",
+            "content_hash": "sha256:e965c499f73a4e6cf6f90bbcffbc671a249a0c372a12dc9c7907ea35285e5986",
+            "min_mcp_version": "0.28.0",
+            "references": []
+        }
+    },
+    "instructions": {
+        "shared-instructions": {
+            "version": "0.28.0",
+            "file": ".specviber/shared-instructions.md",
+            "content_hash": "sha256:d88a0ea629761b5842974f57aa8552c20b0764a89466a8a276c35d54fe9a9c15"
+        }
+    }
+}

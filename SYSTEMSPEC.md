@@ -1,4 +1,19 @@
 # Systemspecifikation – SlackClient
+
+<!-- spevi:meta
+doc_id: 235
+doc_status: draft
+doc_type: spec
+lifecycle_class: living
+areas: [client_requirements, slack_api_sync]
+relations:
+  - references_by: D234
+  - depends_on: D231
+  - depends_on_by: D232
+  - references_by: D236
+content_updated: 2026-12-01
+meta_updated: 2026-12-01
+-->
 Version 0.1 | 2026-12-01 | Beslutsunderlag före implementation
 
 ## 1. Produktmål och avgränsning

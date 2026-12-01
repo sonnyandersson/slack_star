@@ -5,3 +5,4 @@
 
 # SpecViber — machine-local MCP config. Contains your workspace API token.
 .claude/settings.local.json
+.specviber/backup/

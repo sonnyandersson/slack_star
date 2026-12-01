@@ -1,4 +1,19 @@
 # Byggplan
+
+<!-- spevi:meta
+doc_id: 232
+doc_status: draft
+doc_type: plan
+lifecycle_class: living
+areas: [implementation_delivery, slack_api_sync]
+relations:
+  - references_by: D234
+  - depends_on: D231
+  - depends_on: D235
+  - references_by: D236
+content_updated: 2026-12-01
+meta_updated: 2026-12-01
+-->
 2026-12-01. Uppdrag till lokal utvecklingsagent. Skapa inte full klient innan POC-grind.
 
 ## P0 – Förberedelser
