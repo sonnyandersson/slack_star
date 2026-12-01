@@ -11,6 +11,8 @@ relations:
   - depends_on: D231
   - depends_on: D232
   - depends_on: D235
+  - references_by: D240
+  - result: D240
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
@@ -71,7 +73,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 - `src/slack/client.js`, `src/slack/diagnostics.js`, `src/slack/polling.js` — official SDK boundary and measured POC operations.
 - `src/diagnostics/redaction.js`, `src/diagnostics/report.js` — pseudonyms, allowlisted output schema, and atomic report writes.
 - `src/cli.js` — explicit commands and destructive/write confirmations without accepting raw tokens.
-- `config/slack-app-read.yaml`, `config/slack-app-write.yaml`, `docs/PILOT_RUNBOOK.md` — admin-reviewable scopes and live sequence.
+- `config/slack-app-read.yaml` and `config/slack-app-write.yaml` — application repository manifests. The [pilot runbook](../reports/SLACKCLIENT_PILOT_RUNBOOK.md) in the documentation repository records administrator review and the live sequence.
 - `test/` — deterministic fixtures and Node test-runner coverage.
 
 ## Plan
@@ -82,7 +84,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
 - [ ] @user **Complete the one-time SpecViber sign-in for repository linking**
 
-  Have SpecViber send a six-digit code to the preferred account email and provide the code in chat, or sign in directly and say when the workspace has loaded. This enables the agent to add `C:\Projects\SlackClient` to workspace 27; no application files or credentials need to be created manually.
+  Complete email-code sign-in directly in SpecViber and say when workspace 27 has loaded. This enables the agent to add `C:\Projects\SlackClient` to the workspace.
 
 - [ ] **Define fail-closed configuration and report contracts**
 
@@ -108,7 +110,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
   Cover pagination, missing read fields, closed/unknown conversation shapes, 429/retry, network loss, token refresh serialization, replayed OAuth callbacks, hostile Host/Origin values, report schema rejection, sentinel-secret redaction, ambiguous sends, and profile isolation.
 
-- [ ] **Prepare admin manifests and the two-user pilot runbook**
+- [~] **Prepare admin manifests and the two-user pilot runbook**
 
   Provide separate read-only and approved-write Slack app manifest templates plus an ordered runbook for users A/B, scope expansion, retention-policy capture, revocation, access loss, two-client load, and evidence cleanup. Manifests contain no workspace IDs, client IDs, tokens, or secrets.
 
