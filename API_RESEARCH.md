@@ -1,0 +1,48 @@
+# API-förstudie
+Datum: 2026-12-01. Dokumentgranskning, inte live-test. Samtliga referenser nedan är officiella Slack-källor.
+
+## Beslut och bevisläge
+- PKCE är allmänt tillgängligt sedan 2026-03-30. Desktopredirect till localhost kan användas med PKCE och user scopes, inte bot scopes. Ingen client_secret i klienten. Enabling PKCE är i praktiken irreversibelt utan support. Refresh tokens för PKCE har 30 dagars giltighet; verifiera faktiskt tokenformat och livslängd för localhost. Vid rotation är access token normalt giltig 12 timmar. Implementera atomisk refresh, en refresh åt gången och återinloggning. [1–3]
+- User tokens gör skrivoperationer i användarens identitet. [4]
+- Socket Mode är appgemensamt; högst tio anslutningar och en händelse kan levereras till vilken som helst. Ingen broadcast-garanti. Avstå i MVP; distribuera aldrig app-level token till desktopklienter. [5]
+- conversations.history och replies har fortsatt Tier 3 för interna kundbyggda appar. Kommersiell distribution utanför Marketplace har avsevärt striktare villkor. Rate limits gäller per metod/app/arbetsyta; budgetera konservativt. [6–8]
+- conversations.mark sätter användarens läscursor; medlemskap krävs. Dokumentationen rekommenderar debounce. Conversation object kan innehålla last_read och unread_count, men fälten är inte garanterade i alla metoder/konversationstyper. [9–11]
+- search.messages har user scope search:read, Tier 2, tidsordning och paginering. Metoden är legacy; sökfilter och gruppering av närliggande träffar kan påverka resultatet. Använd inte som komplett synkroniseringskälla. Utred endast som accelerator om det är nödvändigt. [12]
+
+## API-kandidater och scope att verifiera
+| Funktion | Metod | User scopes (kandidater) |
+|---|---|---|
+| Identitet | auth.test | giltig user token |
+| Medlemskonversationer | users.conversations / conversations.list | channels:read groups:read im:read mpim:read |
+| Historik | conversations.history | channels:history groups:history im:history mpim:history |
+| Trådar | conversations.replies | motsvarande history scopes |
+| Lässtatus | conversations.info | motsvarande read scopes |
+| Markera läst | conversations.mark | channels:write groups:write im:write mpim:write |
+| Skicka/svara | chat.postMessage | chat:write |
+| Starta DM | conversations.open | im:write/mpim:write |
+| Namn | users.info / users.list | users:read |
+| Länk | chat.getPermalink | verifiera metodkrav |
+| Sök (senare) | search.messages | search:read |
+
+Scopeuppsättningen är en kandidat, inte en installerad manifest. Kanalskrivscopes ger bredare behörighet än läsmarkering; kräv uttryckligt administrativt godkännande. Börja read-only och utöka först vid skrivtest.
+
+## Synkstrategi att testa
+1. Enumerera medlemskonversationer, inklusive DM/MPIM, med cursorpagination. Uteslut arkiverade och icke-medlemskanaler. Kontrollera stängda DM och Slack Connect.
+2. Hämta senaste meddelande per konversation (limit 1), schemalagt. Jämför om någon listmetod faktiskt returnerar senaste meddelande eller läscursor; förutsätt inte detta. Visa partiell laddning.
+3. Pollingprioritet: öppnad konversation högst; senaste aktiva därefter; övriga round-robin. Fördröj och sprid klienternas anrop med jitter. Hämta inkrementellt via oldest; paginera tills fullständigt. Periodisk omhämtning av begränsat fönster för ändringar/raderingar. Trådar hämtas vid öppning; verifiera om nya trådsvar kan upptäckas i föräldrameddelandets metadata. Utan tillförlitligt stöd visas begränsningen.
+4. Budgetexempel: 5 klienter × 20 konversationer / 50 anrop per minut = minst 2 minuter för en full genomgång, utan övrig last. Individuell konfiguration räcker inte för att garantera global gräns. Börja med 2–5 historikanrop/minut/klient, reservera kapacitet för användarstyrda anrop; anpassa efter uppmätt antal klienter och kanaler. Respektera 429 och Retry-After. Ingen utlovad sekundrealtid.
+5. Visa senaste synktid och okänd/stale status. Sökning kan testas för snabb upptäckt men får inte ge falsk kompletthet. Vid oacceptabel fördröjning: utred central händelseförmedlare med säker användarfiltrering som separat beslut, inte automatisk scopeökning.
+
+## Källor
+1. https://docs.slack.dev/changelog/2026/03/30/pkce/
+2. https://docs.slack.dev/authentication/using-pkce/
+3. https://docs.slack.dev/authentication/using-token-rotation/
+4. https://docs.slack.dev/authentication/tokens/
+5. https://docs.slack.dev/apis/events-api/using-socket-mode/
+6. https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps/
+7. https://docs.slack.dev/apis/web-api/rate-limits/
+8. https://docs.slack.dev/reference/methods/conversations.history/
+9. https://docs.slack.dev/reference/methods/conversations.mark/
+10. https://docs.slack.dev/reference/methods/conversations.info/
+11. https://docs.slack.dev/reference/objects/conversation-object/
+12. https://docs.slack.dev/reference/methods/search.messages/

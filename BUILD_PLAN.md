@@ -1,0 +1,32 @@
+# Byggplan
+2026-12-01. Uppdrag till lokal utvecklingsagent. Skapa inte full klient innan POC-grind.
+
+## P0 – Förberedelser
+- [ ] Kontrollera Node.js LTS och välj versionslås; skapa repo utanför Apache dokumentrot.
+- [ ] Få administratörsgodkännande för intern Slack-testapp och testanvändare A/B. Använd helst testarbetsyta eller särskilt testkanal/DM. Registrera app med PKCE och exakt localhost-redirect; börja med lässcope. Inga nycklar i repo.
+- [ ] Bygg minimal lokal OAuth-callback och diagnostik. Verifiera auth.test för båda användare, tokenrefresh/återinloggning, skyddad lagring och revocation. Använd inte råtoken i logg.
+
+## P1 – API-POC (innan UI)
+- [ ] Enumerera medlemskanaler, DM, grupp-DM; verifiera stängda DM, privata kanaler, Slack Connect om relevant.
+- [ ] Mät antal konversationer och anrop för senaste meddelande; verifiera pagination, sortering, timestamp och egna meddelanden.
+- [ ] Dokumentera faktisk förekomst av last_read/unread_count för varje typ i list/info och efter läsning i original. Kontrollera cursor med båda klienter; utöka scope för mark först efter godkännande.
+- [ ] Utöka chat:write och skicka explicit testmeddelande som A; bekräfta i original och B. Svara som B. Läs/svara i tråd; kontrollera trådens påverkan på aktivitet. Testa redigering/radering från original och cacheuppdatering.
+- [ ] Testa återanslutning efter avbrott, paginering och 429 (simulerad, inte avsiktlig överbelastning). Testa två samtidiga klienter och beräkna budget för 5/10 klienter. Mät p50/p95 latens, antal anrop per metod, faktisk synktid och eventuella luckor. Föreslagen acceptans: aktiv konversation uppdaterad inom 30 s, övriga inom 3 min under pilot; justeras utifrån verkliga behov. Ingen garanti före mätning.
+- [ ] Kontrollera att andra användares privata konversationer inte exponeras. Testa utloggning, återkallelse och åtkomstförlust. Lagra endast redigerad diagnostik utan privata texter.
+- [ ] Beslutsgrind: godkänd OAuth, tvåvägskommunikation och acceptabel synk; dokumentera read-statusbegränsningar. Om ej godkänt, revidera spec före UI.
+
+## P2 – UI MVP
+- [ ] Skapa lokal server, SQLite-migrationer, Slack-adapter, kö/budgetstyrning, SSE, säkra API-routes.
+- [ ] Bygg gemensam aktivitetslista, stabil sortering, läsindikatorer, aktuell synktid, filter.
+- [ ] Bygg konversationspanel, textkomposition, trådar, ny DM, Slack-länk.
+- [ ] Bygg navigation, scrollankare, utkast och uppföljning. Testa med fiktiva fixtures innan live.
+- [ ] Lägg till start.cmd för utveckling, enkel stop-funktion, felhantering och README.
+
+## P3 – Distribution
+- [ ] Paketera runtime och app för Windows, per-user-installation, Edge App Mode och genväg. Välj installationsverktyg efter verifiering av miljön.
+- [ ] Testa ren Windows-installation utan utvecklingsverktyg. Testa två oberoende användare, uppgradering, rollback, avinstallation. Signera release enligt organisationspolicy.
+- [ ] Pilot med få kollegor, mät API-belastning utan innehållsloggning. Dokumentera support, begränsningar och återkallelse.
+- [ ] Beslut om bredare distribution och eventuella kompletterande funktioner.
+
+## Leveranser och grindar
+POC-rapport med faktiska API-fält, scopes, felkoder, mätresultat och beslut; reviderad systemspec; därefter MVP och installerare. Ingen egen notifieringsintegration. Uppskattningar och pollingintervall är designförslag, inte uppmätta värden.
