@@ -2,7 +2,7 @@
 
 <!-- spevi:meta
 doc_id: 236
-doc_status: waiting
+doc_status: done
 doc_type: action_spec
 lifecycle_class: task
 areas: [documentation_onboarding]
