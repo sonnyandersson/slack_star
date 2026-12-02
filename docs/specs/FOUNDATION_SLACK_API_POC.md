@@ -13,13 +13,13 @@ relations:
   - depends_on: D235
   - references_by: D240
   - result: D240
-content_updated: 2026-12-01
-meta_updated: 2026-12-01
+content_updated: 2026-12-02
+meta_updated: 2026-12-02
 -->
 
 ## Summary
 
-Create the SlackClient foundation outside the Apache document root, implement secure OAuth PKCE and Windows-protected credential handling, and build redacted diagnostics for the two-user pilot. The owner directed us to deliver a local read-only reader on the existing verified grant while the second account and approved messaging checks remain open. This is a Zone 2 child spec.
+The SlackClient foundation and browser reader run outside the Apache document root with OAuth PKCE and Windows-protected credentials. The read grant has been verified with one account, including message history, threads, profile names and image previews. A composer with a single configured test destination prepares the first sending check. The two-user pilot remains open. This is a Zone 2 child spec.
 
 ## Context and sources
 
@@ -30,7 +30,7 @@ Create the SlackClient foundation outside the Apache document root, implement se
 - `https://docs.slack.dev/authentication/using-pkce/`: current PKCE and localhost desktop-client contract.
 - `https://docs.slack.dev/apis/web-api/rate-limits/`: current Slack Web API rate-limit behavior.
 - `https://nodejs.org/en/blog/release/v26.14.0`: pinned LTS release evidence at authoring.
-- `C:\Projects\SlackClient`: planned application repository; it does not exist at authoring.
+- `C:\Projects\SlackClient`: local application repository and Windows launcher.
 
 ## Investigation status
 
@@ -60,9 +60,9 @@ Create the SlackClient foundation outside the Apache document root, implement se
 
 ## Scope
 
-**In scope:** local repository and tooling, OAuth and credentials, Slack diagnostics and evidence, deterministic tests, and a loopback read-only reader for the approved workspace. The reader lists and filters conversations, loads history on demand, opens conversations in Slack, and keeps message content in memory.
+The foundation includes local tooling, OAuth and credentials, redacted diagnostics and the loopback browser reader. It lists and filters conversations, sorts loaded thread activity, renders formatted history and attachments, and keeps message content in memory. The writing pilot adds in-memory drafts and explicit message and thread sends against a locally configured fixture after Slack grants `chat:write`.
 
-**Out of scope:** message sends and read-cursor writes from the reader, SQLite product cache, background production synchronization, product packaging, broad colleague distribution, custom notifications, and live writes outside approved test fixtures.
+The product-wide cache, background synchronization, read-cursor writes from the browser and Windows packaging remain later work. Live diagnostic sends and browser sending are limited to approved test fixtures.
 
 ## Planned files and code anchors
 

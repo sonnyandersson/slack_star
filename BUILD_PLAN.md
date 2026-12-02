@@ -17,7 +17,9 @@ relations:
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
-2026-12-01. Uppdrag till lokal utvecklingsagent. Skapa inte full klient innan POC-grind.
+Uppdaterad 2026-12-02. Läsdelen körs redan med ett konto i AnimalOOO. Planens kryssrutor gäller de fulla acceptanskriterierna, inklusive tvåanvändarpiloten. Införandet av den lokala läsvyn godkändes separat och ersätter inte den grinden.
+
+Kompositören för meddelanden och trådsvar är byggd med stöd för minnesbaserade utkast, felstatus och explicit Skicka. Lokala tester bekräftar att sändningar begränsas till testkonversationen och att okänd leverans aldrig skickas om automatiskt. Nästa kontroll är Slack-medgivande och ett synligt test i den godkända konversationen. Bred funktion och distribution kräver fortsatt tvåanvändarverifiering.
 
 ## P0 – Förberedelser
 - [ ] Kontrollera Node.js LTS och välj versionslås; skapa repo utanför Apache dokumentrot.
@@ -47,4 +49,4 @@ meta_updated: 2026-12-01
 - [ ] Beslut om bredare distribution och eventuella kompletterande funktioner.
 
 ## Leveranser och grindar
-POC-rapport med faktiska API-fält, scopes, felkoder, mätresultat och beslut; reviderad systemspec; därefter MVP och installerare. Ingen egen notifieringsintegration. Uppskattningar och pollingintervall är designförslag, inte uppmätta värden.
+Den lokala läspiloten visar formaterad historik, trådar, filkort och bildförhandsvisningar. Den körs via `C:\Projects\SlackClient\Start-SlackClient.cmd` och håller meddelanden i minnet. Återstående leveranser omfattar verifierad tvåvägsskrivning, POC-rapport, lokal cache och Windows-paket.

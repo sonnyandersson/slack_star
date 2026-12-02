@@ -17,7 +17,7 @@ relations:
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
-Datum: 2026-12-01. Dokumentgranskning, inte live-test. Samtliga referenser nedan är officiella Slack-källor.
+Förstudien gjordes 2026-12-01 och kompletterades 2026-12-02 med observationer från ett konto i AnimalOOO. Samtliga externa referenser nedan är officiella Slack-källor.
 
 ## Beslut och bevisläge
 - PKCE är allmänt tillgängligt sedan 2026-03-30. Desktopredirect till localhost kan användas med PKCE och user scopes, inte bot scopes. Ingen client_secret i klienten. Enabling PKCE är i praktiken irreversibelt utan support. Refresh tokens för PKCE har 30 dagars giltighet; verifiera faktiskt tokenformat och livslängd för localhost. Vid rotation är access token normalt giltig 12 timmar. Implementera atomisk refresh, en refresh åt gången och återinloggning. [1–3]
@@ -42,11 +42,13 @@ Datum: 2026-12-01. Dokumentgranskning, inte live-test. Samtliga referenser nedan
 | Länk | chat.getPermalink | verifiera metodkrav |
 | Sök (senare) | search.messages | search:read |
 
-Scopeuppsättningen är en kandidat, inte en installerad manifest. Kanalskrivscopes ger bredare behörighet än läsmarkering; kräv uttryckligt administrativt godkännande. Börja read-only och utöka först vid skrivtest.
+Den installerade läspiloten har de åtta läs- och historikscopen samt `users:read` och `files:read`. Ett riktigt JPEG från meddelandehistoriken har hämtats via SlackClients sessionsskyddade förhandsvisning. `conversations.replies` har hämtat riktiga trådsvar med de befintliga historikscopen. Piloten visade okänd lässtatus där Slack saknade fält. Tvåanvändarevidens, läscursor och skrivning återstår att verifiera live.
+
+Den planerade skrivpiloten behöver bara `chat:write` utöver de befintliga läsbehörigheterna. Slack ger rätt att skriva som kontot. SlackClient begränsar destinationen lokalt till en godkänd testkonversation. Scope för läscursor kräver ett eget beslut och test. [Slack chat.postMessage](https://docs.slack.dev/reference/methods/chat.postMessage/) · [Slack filobjekt](https://docs.slack.dev/reference/objects/file-object/)
 
 ## Synkstrategi att testa
 1. Enumerera medlemskonversationer, inklusive DM/MPIM, med cursorpagination. Uteslut arkiverade och icke-medlemskanaler. Kontrollera stängda DM och Slack Connect.
-2. Hämta senaste meddelande per konversation (limit 1), schemalagt. Jämför om någon listmetod faktiskt returnerar senaste meddelande eller läscursor; förutsätt inte detta. Visa partiell laddning.
+2. Läspiloten hämtar en sida om upp till 20 föräldrameddelanden per konversation för aktivitetslistan. Den räknar `latest_reply` när Slack returnerar fältet. Trådar bakom den första sidan ger aktivitet när äldre historik läses in. Kontrollera om ytterligare API-stöd behövs för att upptäcka alla äldre trådar. Visa partiell laddning medan kontrollerna pågår.
 3. Pollingprioritet: öppnad konversation högst; senaste aktiva därefter; övriga round-robin. Fördröj och sprid klienternas anrop med jitter. Hämta inkrementellt via oldest; paginera tills fullständigt. Periodisk omhämtning av begränsat fönster för ändringar/raderingar. Trådar hämtas vid öppning; verifiera om nya trådsvar kan upptäckas i föräldrameddelandets metadata. Utan tillförlitligt stöd visas begränsningen.
 4. Budgetexempel: 5 klienter × 20 konversationer / 50 anrop per minut = minst 2 minuter för en full genomgång, utan övrig last. Individuell konfiguration räcker inte för att garantera global gräns. Börja med 2–5 historikanrop/minut/klient, reservera kapacitet för användarstyrda anrop; anpassa efter uppmätt antal klienter och kanaler. Respektera 429 och Retry-After. Ingen utlovad sekundrealtid.
 5. Visa senaste synktid och okänd/stale status. Sökning kan testas för snabb upptäckt men får inte ge falsk kompletthet. Vid oacceptabel fördröjning: utred central händelseförmedlare med säker användarfiltrering som separat beslut, inte automatisk scopeökning.

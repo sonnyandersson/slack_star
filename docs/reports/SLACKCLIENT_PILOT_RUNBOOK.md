@@ -19,15 +19,15 @@ meta_updated: 2026-12-01
 >
 > **Status** Draft
 >
-> **Version** 0.2
+> **Version** 0.3
 >
-> **Date** 2026-12-01
+> **Date** 2026-12-02
 >
 > **Area** Slack API and synchronization
 
 ## Overview
 
-Use this runbook to approve an internal Slack app and test whether a local Windows client can authenticate two users, discover their conversations, and exchange messages reliably. The pilot command-line client is available locally and has passed offline tests. Run it against Slack after the administrator has approved the environment.
+Use this runbook to test authentication, conversation access and two-way messaging on two Windows profiles. The browser reader already works with one account. Launch it with `C:\Projects\SlackClient\Start-SlackClient.cmd`. The two-user sequence below is the acceptance test for wider use.
 
 ## Administrator review
 
@@ -38,7 +38,7 @@ Use this runbook to approve an internal Slack app and test whether a local Windo
 
 ## Read-only manifest
 
-The read scopes cover conversation discovery and metadata. The history scopes cover message and thread tests. User directory access is outside this pilot's base scope. [Slack manifest reference](https://docs.slack.dev/reference/app-manifest/) · [Member conversation API](https://docs.slack.dev/reference/methods/users.conversations/)
+The base scopes cover conversation discovery, history and threads. The running browser reader additionally preserves approved `users:read` for names and `files:read` for uploaded image previews. [Slack manifest reference](https://docs.slack.dev/reference/app-manifest/) · [Member conversation API](https://docs.slack.dev/reference/methods/users.conversations/)
 
 ```json
 {
@@ -69,7 +69,9 @@ The read scopes cover conversation discovery and metadata. The history scopes co
 }
 ```
 
-For the write stage, retain the approved read scopes and add `chat:write` to `oauth_config.scopes.user`. For read-cursor testing, request only the approved write scopes for the specific conversation types under test: `channels:write`, `groups:write`, `im:write`, or `mpim:write`. These scopes also grant other Slack operations. Reauthorize A and B and verify the actual grants before testing writes. [Slack app lifecycle](https://docs.slack.dev/app-management/distribution/) · [Read cursor method](https://docs.slack.dev/reference/methods/conversations.mark/)
+For the browser writing pilot, approve `chat:write` in the user scopes and configure only the approved test destination in `testChannel` and `chat:write` in `writeScopes`. Restart the reader, open that conversation, select **Enable sending in this conversation** and authorize in Slack. The reader preserves existing name and file scopes. Use **Send message** or **Send reply** with an agreed synthetic text and verify delivery in Slack. If the reader says delivery is unconfirmed, check Slack before composing another send.
+
+For read-cursor diagnostics, request only any separately approved write scopes for the conversation types under test. Reauthorize A and B and verify their actual grants before the two-user test. [Slack app lifecycle](https://docs.slack.dev/app-management/distribution/) · [Read cursor method](https://docs.slack.dev/reference/methods/conversations.mark/)
 
 ## Two-user test sequence
 
@@ -99,7 +101,7 @@ Use Slack timestamps in seconds with six fractional digits, as returned by the t
 
 Use one entry per scenario in the proof-of-concept report. Record the tester alias, conversation type, method, granted scope, expected and actual outcomes, timings or error class where useful, and whether the result passed, failed, or remains unverified. Keep tokens, OAuth callback URLs, message bodies, Slack IDs, raw payloads and private screenshots out of the report.
 
-Proceed to UI implementation only after both users authenticate successfully, two-way communication passes, and measured synchronization is acceptable. Document read-state limitations before proceeding. Record a revise or stop decision when a required outcome fails or lacks evidence. The runbook and manifest are ready for review. Slack acceptance, scope grants and test results require the live pilot.
+Full messaging and distribution require two authenticated users, verified two-way communication and acceptable measured synchronization. Record read-state limitations and any missing evidence. The separately authorized local reader and fixture-specific composer provide the UI for gathering that evidence.
 
 ## Troubleshooting
 
@@ -117,4 +119,4 @@ Proceed to UI implementation only after both users authenticate successfully, tw
 - [API research](../../API_RESEARCH.md)
 
 ---
-Version 0.2 · 2026-12-01
+Version 0.3 · 2026-12-02

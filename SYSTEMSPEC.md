@@ -16,26 +16,30 @@ relations:
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
-Version 0.1 | 2026-12-01 | Beslutsunderlag före implementation
+Version 0.2 | 2026-12-02 | Produktkrav och nuläge
+
+Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Skrivning och full acceptans med två användare kräver separat liveverifiering.
 
 ## 1. Produktmål och avgränsning
 Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till kollegor i samma organisation. Original-Slack fortsätter parallellt. Ingen integration med Notifier, egna systemnotifieringar, Huddles, administration, molnserver eller central meddelandedatabas i MVP. Initialt Windows, en användare och en arbetsyta per installation; inga hårdkodade användare.
 
 ## 2. UI och funktionella krav
-- F01 Primärvy: en lista med DM, MPIM och medlemskanaler, sorterad fallande på senaste meddelande (inkommande eller utgående). Namn, typikon, avsändare, preview, tid och olästindikator. Inga separata primärlistor. Läsning förändrar inte positionen; nytt meddelande gör det. Lika tid sorteras stabilt på ID. Metadataändringar flyttar inte raden. Trådaktivitet räknas när den kan identifieras säkert.
+- F01 Primärvy: en lista med DM, MPIM och medlemskanaler, sorterad fallande på senaste meddelande eller trådsvar (inkommande eller utgående). Namn, typikon, avsändare, preview, tid och olästindikator. Inga separata primärlistor. Läsning förändrar inte positionen; nytt meddelande gör det. Lika tid sorteras stabilt på ID. Metadataändringar flyttar inte raden. Piloten söker trådaktivitet i den hämtade historiken; äldre föräldrameddelanden ingår när äldre sidor läses in.
 - F02 Filter: alla (default), olästa, uppföljning, favoriter. Filter får inte ändra underliggande sortering. Okänd lässtatus skiljs från läst.
 - F03 Läsning: visa historik i högerpanel, äldre historik på begäran; visa avsändare, tid och enkla Slack-format. Markera gräns för oläst när den är känd. Länkar öppnas säkert. Visa unsupported innehåll med länk till Slack.
 - F04 Skrivning: skicka text som autentiserad användare; Enter/Ctrl+Enter fastställs i UI-test, alltid tydlig Skicka-knapp. Bevara utkast vid fel/navigering. Skicka inte om automatiskt vid okänt resultat; kontrollera serverhistorik först. Visa väntar/skickat/fel.
-- F05 Trådar: läs och svara via thread_ts. Öppna i sidopanel eller separat vy; håll huvudlistans kontext.
+- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar lästrådar under det aktuella meddelandet och visar senaste svarstid. Föräldrameddelandet sorteras på senaste aktivitet i meddelandevyn.
 - F06 Navigation: bakåt/framåt, separat senast öppnade, scrollposition och utkast per konversation. Markera uppföljning utan att påverka oläststatus. Lokala favoriter.
 - F07 Lässtatus: synka Slack-cursor när verifierat. Markera bara meddelanden faktiskt visade i aktiv vy; debounce cirka 5 s; skriv aldrig äldre cursor av misstag. Vid okänd status visa okänd, inte noll. Lokal uppföljning är inte samma sak som markera oläst.
 - F08 Ny DM: välj användare, öppna/starta via Slack.
 - F09 Öppna aktuell konversation eller meddelande i Slack original via verifierad URL/permalink.
 - F10 Anslutning: anslut, visa identitet/arbetsyta, senaste lyckade synk och fel; manuell uppdatering; koppla från och rensa lokal cache. Vid offline får användaren läsa cache med tydlig märkning; inga automatiska offlineutskick.
-- F11 Senare: reaktioner, redigering, bilagor, sökning. Ingen full Slack-paritet.
+- F11 Bilagor: piloten visar uppladdade bildförhandsvisningar samt filkort med länk till originalet. Uppladdning, reaktioner, redigering och sökning hör till senare leveranser.
 
 ## 3. Arkitektur
-Node.js LTS (version låses vid byggstart), Express, vanilla HTML/CSS/JS, officiell Slack Web API SDK, SQLite. Loopback-only lokal HTTP-server och Edge App Mode initialt. SSE för backendens lokala UI-uppdateringar (inte Slack realtid). Polling enligt API_RESEARCH. Separat adapter för framtida synkmetod. Ingen Docker, Electron eller XAMPP-runtime i MVP. Föreslagen projektplats C:\Projects\SlackClient. Distribution med runtime inkluderad; installerar-/paketeringsverktyg väljs efter POC. Undvik att lägga kod, tokens eller data under Apache dokumentrot.
+Piloten använder Node.js 26.14.0, inbyggd HTTP-server bunden till loopback, vanilla HTML/CSS/JS och Slack Web API SDK. Windows-startskriptet öppnar standardwebbläsaren. Historik och lokala tillstånd läses in på begäran och hålls i minnet. Appen finns i `C:\Projects\SlackClient` utanför Apache-dokumentroten.
+
+SQLite-cache, eventuell lokal push från servern till UI och ett Windows-paket med inkluderad runtime är planerade. Val av ytterligare serverramverk görs om kommande behov motiverar det.
 
 ## 4. Datamodell
 Nyckla på workspace_id + user_id och Slack-ID. Conversation: id, type, title, is_member, last_activity_ts, preview, last_read_ts nullable, unread_count nullable, last_synced_at, sync_state. Message: conversation_id, ts (sträng, bevara precision), thread_ts, author_id, text, edited_ts, cached_at. LocalState: conversation_id, follow_up, favorite, last_opened_at, draft, scroll_anchor. UserCache: id, display_name, avatar. SyncState: cursor, last_success, next_due, backoff. Token lagras aldrig i SQLite.
@@ -49,4 +53,6 @@ Installation per användare med inkluderad runtime; data i %LOCALAPPDATA%\SlackC
 A: läst DM ligger kvar på samma position; ny kanalaktivitet hamnar i samma lista. B: växling till annan konversation och tillbaka bevarar scroll/utkast. C: meddelande skickat från A visas med A:s identitet i Slack och B:s klient, svar åt andra hållet. D: lässtatus jämförs åt båda håll; okända fält får aldrig visas som läst. E: två användare får inga data/tokens från varandra; rättigheter återkallas enligt test. F: synktid och 429 visas begripligt; inga dubbla utskick. G: kollega kan installera utan Node.js och ansluta utan manuella nycklar. H: Slack original fungerar parallellt och hanterar notifieringar.
 
 ## 7. Öppna beslut
-Praktiskt API-stöd för read cursor per typ, trådaktivitet, medlemslistning och stängda DM; pollinglatens vid verklig arbetsyta; godkännande av scopes; paketering/signering; retention. Inget live-test utfört. Om lässtatus inte stöds fullt ut ska UI uttrycka detta och inte låtsas vara exakt. Om polling inte räcker ska arkitektur omprövas innan större UI-investering.
+Medlemslista, direktmeddelanden, historik, uppladdade bilder och trådsvar har verifierats med ett konto. Vid en mätning tog listan och namnuppslagningen 3,4 sekunder och de första sex aktivitetskontrollerna ytterligare 11,3 sekunder. Det var en stickprovsmätning under starten, utan tvåanvändarlast.
+
+Öppna frågor gäller tvåvägsskrivning, läscursor per typ, fullständig upptäckt av aktivitet i äldre trådar, åtkomstförlust, kapacitet för flera klienter, retention och paketering/signering.
