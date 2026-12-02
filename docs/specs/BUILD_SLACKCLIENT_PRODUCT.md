@@ -18,12 +18,12 @@ meta_updated: 2026-12-01
 
 ## Summary
 
-Build SlackClient as a secure local Windows application in phased, independently verifiable slices. This is a reference-driven Zone 3 umbrella: detailed implementation belongs in child action specs, while this document controls dependencies and the product-wide gates. The implementation may complete the local proof-of-concept tooling autonomously, but UI work remains blocked until an administrator-approved Slack app passes the two-user live API gate required by the project.
+Build SlackClient as a secure local Windows application in phased, independently verifiable slices. This is a reference-driven Zone 3 umbrella. On 2026-12-02 the project owner directed the team to build the local read-only UI using the verified single-account Slack grant. The full product still has a two-user live acceptance gate.
 
 ## Context and sources
 
 - D235 — `SYSTEMSPEC.md`: authoritative product scope, architecture, data model, security constraints, and acceptance criteria.
-- D232 — `BUILD_PLAN.md`: required P0–P3 order and the live proof-of-concept gate before UI work.
+- D232 — `BUILD_PLAN.md`: original P0–P3 sequence and the live proof-of-concept gate. The read-only exception is recorded here.
 - D231 — `API_RESEARCH.md`: Slack API assumptions and candidate scopes that the proof of concept must validate.
 - D234 — `README.md`: current project entry point and operating constraints.
 - Official Slack PKCE and Web API rate-limit documentation: current external contracts for a localhost public client and internal customer-built app limits.
@@ -43,7 +43,7 @@ Build SlackClient as a secure local Windows application in phased, independently
 | Product code location | `C:\Projects\SlackClient`, in a separate repository outside the Apache document root | Required by the security rules; prevents source, tokens, and runtime data from being served by XAMPP. |
 | Runtime and package tooling | Pin Node.js 26 LTS and npm with a committed lockfile | Uses the current supported LTS line and produces reproducible dependency resolution. |
 | Slack authentication | User-scoped OAuth with PKCE S256 and an exact localhost callback; no embedded client secret or bot scopes | Matches Slack's public desktop-client contract and the system security model. |
-| Delivery order | Build and test the diagnostic proof of concept first; do not begin UI implementation until the two-user live gate passes | Required by D232 and the repository rules; avoids investing in behavior the Slack API may not support. |
+| Delivery order | Deliver a local read-only UI now. Complete the two-user pilot before enabling messaging or wider distribution. | The owner requested a usable UI first. The approved read grant is already verified for one account. |
 | Application shape | Loopback-only Express service, SQLite cache, official Slack Web API SDK, vanilla browser UI, SSE for local updates | Preserves the architecture selected in D235 while keeping Slack synchronization behind an adapter. |
 | Failure semantics | Unknown read/send state remains explicit; no automatic resend after an ambiguous result | Prevents false read indicators and duplicate messages. |
 
@@ -79,7 +79,7 @@ Activity and reading UI   Messaging and workflow UI
              Windows packaging and pilot
 ```
 
-There are no circular dependencies. UI children may be authored after the live gate, but their implementation must not start before the foundation child records a passing two-user decision.
+The early read-only UI is tracked under phase 1. It reuses the established OAuth grant, fetches history on demand, and keeps content in memory. The phase 2–6 gates continue to apply to the full product.
 
 ## Phases
 

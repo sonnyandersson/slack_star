@@ -19,12 +19,12 @@ meta_updated: 2026-12-01
 
 ## Summary
 
-Create a production-shaped but UI-free SlackClient foundation outside the Apache document root, implement secure OAuth PKCE and Windows-protected credential handling, and build a redacted diagnostic harness that can prove or disprove the Slack API assumptions with two users. All code and simulated checks are agent-owned; administrator approval, two real test users, and the organizational retention requirement are explicit human prerequisites for the live run. This is a Zone 2 child spec.
+Create the SlackClient foundation outside the Apache document root, implement secure OAuth PKCE and Windows-protected credential handling, and build redacted diagnostics for the two-user pilot. The owner directed us to deliver a local read-only reader on the existing verified grant while the second account and approved messaging checks remain open. This is a Zone 2 child spec.
 
 ## Context and sources
 
 - D238 — `docs/specs/BUILD_SLACKCLIENT_PRODUCT.md`: parent dependency graph, product-wide gates, and evidence requirements.
-- D232 — `BUILD_PLAN.md`: P0/P1 sequence and the no-UI-before-live-gate rule.
+- D232 — `BUILD_PLAN.md`: original P0/P1 sequence. D238 records the owner-approved read-only exception.
 - D235 — `SYSTEMSPEC.md`: security, data, architecture, and acceptance requirements.
 - D231 — `API_RESEARCH.md`: methods, scopes, polling assumptions, and live questions.
 - `https://docs.slack.dev/authentication/using-pkce/`: current PKCE and localhost desktop-client contract.
@@ -44,7 +44,7 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 |---|---|---|
 | Application source | Local Git repository at `C:\Projects\SlackClient`. Workspace 27 tracks the build through this action spec. | Keeps the application outside XAMPP and keeps SpecViber out of the installation path. |
 | Runtime | Node.js 26.14.0 LTS; npm lockfile; ESM JavaScript; built-in `node:test` | Current LTS, minimal tooling, reproducible installs. |
-| POC interface | Command-line diagnostics plus a short-lived loopback OAuth callback; no product UI | Exercises the risky contracts without violating the UI gate. |
+| POC interface | Command-line diagnostics and a local read-only reader backed by the verified OAuth grant | Gives the owner a usable view during the remaining two-user checks. |
 | Credential boundary | DPAPI CurrentUser through a fixed PowerShell helper receiving secrets on stdin; ciphertext only under `%LOCALAPPDATA%\SlackClient` | Avoids embedded secrets, command-line exposure, SQLite token storage, and a native Node add-on. |
 | Diagnostic privacy | Allowlisted counts, timings, field-presence maps, and status or error classes | Provides decision evidence without retaining private message text or stable Slack identifiers. |
 | Write safety | Write/read-cursor diagnostics require an explicit command, approved scopes, a named test conversation, and a unique visible marker | Prevents accidental writes and makes every live mutation auditable in Slack. |
@@ -60,9 +60,9 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 
 ## Scope
 
-**In scope:** local repository, toolchain pin, configuration validation, OAuth callback, credential abstraction, Slack diagnostic adapter, polling/rate instrumentation, redacted reports, Slack app manifest templates, pilot runbook, deterministic tests, and reconciliation of POC findings into the governing documents.
+**In scope:** local repository and tooling, OAuth and credentials, Slack diagnostics and evidence, deterministic tests, and a loopback read-only reader for the approved workspace. The reader lists and filters conversations, loads history on demand, opens conversations in Slack, and keeps message content in memory.
 
-**Out of scope:** browser product UI, SQLite product cache, background production synchronization, product packaging, broad colleague distribution, custom notifications, and any live action outside the approved test workspace/conversation.
+**Out of scope:** message sends and read-cursor writes from the reader, SQLite product cache, background production synchronization, product packaging, broad colleague distribution, custom notifications, and live writes outside approved test fixtures.
 
 ## Planned files and code anchors
 
@@ -128,6 +128,8 @@ Create a production-shaped but UI-free SlackClient foundation outside the Apache
 - [ ] **Publish the POC report and reconcile the gate**
 
   Create a registered report in the documentation repository with actual scopes, field presence, errors, p50/p95, call budgets, isolation, revocation, retention decision, limitations, and a pass/revise/stop decision. Update D231, D232, D235, and D234 only where the evidence changes their claims or status.
+
+- [x] **Deliver a local read-only Slack reader**
 
 ## Verification
 
