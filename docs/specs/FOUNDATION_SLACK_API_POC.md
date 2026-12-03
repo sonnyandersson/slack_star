@@ -13,6 +13,7 @@ relations:
   - depends_on: D235
   - references_by: D240
   - result: D240
+  - depends_on: D243
 content_updated: 2026-12-02
 meta_updated: 2026-12-02
 -->
@@ -115,7 +116,7 @@ The product-wide cache, background synchronization, read-cursor writes from the 
 
 - [ ] @user **Obtain administrator approval and identify two Slack test users**
 
-  Approve the internal PKCE app, exact localhost redirect, read-only scopes first, later write/read-cursor scopes, and a dedicated test DM/channel. Record the approved scope set and users A/B in a comment without posting credentials.
+  Since 2026-12-03 Inducera AB publishes SlackClient, and D243 decides how the Slack app is registered (Decide 0). A workspace owner approves the app once only if the workspace requires app approval. Identify users A/B and a dedicated test DM/channel, and record them and any approval in a comment without posting credentials.
 
 - [ ] @user **Provide the organizational local-retention requirement**
 
@@ -123,7 +124,7 @@ The product-wide cache, background synchronization, read-cursor writes from the 
 
 - [!] **Run the approved two-user live pilot**
 
-  After both user-owned prerequisites are complete, execute the runbook for A and B: OAuth/refresh/relogin, discovery, read-field comparison, two-way messages, threads, edit/delete observation, read cursor where approved, reconnect, pagination, simulated 429, revocation, access loss, and two-client measurements. Record redacted evidence only.
+  After both user-owned prerequisites are complete and D243 lets A and B sign in without per-user configuration, execute the runbook for A and B: OAuth/refresh/relogin, discovery, read-field comparison, two-way messages, threads, edit/delete observation, read cursor where approved, reconnect, pagination, simulated 429, revocation, access loss, and two-client measurements. Record redacted evidence only.
 
 - [ ] **Publish the POC report and reconcile the gate**
 

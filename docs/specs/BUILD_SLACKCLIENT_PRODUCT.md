@@ -12,8 +12,9 @@ relations:
   - depends_on: D231
   - references: D234
   - part_of_by: D239
-content_updated: 2026-12-01
-meta_updated: 2026-12-01
+  - part_of_by: D243
+content_updated: 2026-12-03
+meta_updated: 2026-12-03
 -->
 
 ## Summary
@@ -43,6 +44,7 @@ Build SlackClient as a secure local Windows application in phased, independently
 | Product code location | `C:\Projects\SlackClient`, in a separate repository outside the Apache document root | Required by the security rules; prevents source, tokens, and runtime data from being served by XAMPP. |
 | Runtime and package tooling | Pin Node.js 26 LTS and npm with a committed lockfile | Uses the current supported LTS line and produces reproducible dependency resolution. |
 | Slack authentication | User-scoped OAuth with PKCE S256 and an exact localhost callback; no embedded client secret or bot scopes | Matches Slack's public desktop-client contract and the system security model. |
+| Publisher and sign-in | Inducera AB (inducera.eu) builds and publishes SlackClient. The first users are colleagues in the pilot workspace, which has no other role in the product. Each user signs in with their own Slack consent; no per-user configuration. How the Slack app is registered is open in D243 (Decide 0). | Owner decision 2026-12-03. The pilot's pinned identity was set up for one account and does not scale to colleagues. Slack throttles distributed apps that are not listed in the Marketplace, so the registration needs a separate decision. |
 | Delivery order | Start with reading and a fixture-specific send. Enable sending across conversations on the owner's existing installation, subject to Slack's posting rules. Complete the two-user pilot before rollout to colleagues. | The owner confirmed the self-DM send and requested broader use on this installation. |
 | Application shape | The pilot uses Node.js HTTP on loopback, the Slack Web API SDK, vanilla browser UI and in-memory state. | The service boundary lets the full product add the SQLite cache and local synchronization described in D235. |
 | Failure semantics | Unknown read/send state remains explicit; no automatic resend after an ambiguous result | Prevents false read indicators and duplicate messages. |
@@ -64,7 +66,10 @@ Build SlackClient as a secure local Windows application in phased, independently
 ## Dependency graph
 
 ```text
-Foundation and API proof of concept
+Inducera-published app and open sign-in
+              |
+              v
+Foundation and API proof of concept (two-user live gate)
               |
               v
 Secure local service and data core
@@ -90,6 +95,14 @@ The early read-only UI is tracked under phase 1. It reuses the established OAuth
 **Scope:** reconcile the project entry point, create the external code repository, pin the toolchain, implement secure PKCE callback and Windows credential storage boundaries, build redacted Slack diagnostics and simulated API tests, obtain and record the organizational retention requirement, then run and document the two-user decision gate when the approved app is available. The proof-of-concept report is the durable record for the live fields, latency, scopes, read-state behavior, isolation, revocation, and retention decision.
 
 - [~] **Write and carry out the foundation and API proof-of-concept child spec** >> #D239
+
+### 1a. Inducera-published app and open sign-in
+
+**Dependencies:** none to start; the phase 1 two-user live pilot depends on this phase, because users A and B must be able to sign in without per-user configuration.
+
+**Scope:** decide and carry out the Slack app registration with Inducera AB as developer, replace the pilot's pinned workspace/user identity with the identity Slack returns at sign-in, keep sending behind the two-user gate, add sign-out, ship the public client ID with the app, and align the public documentation and repository ownership with Inducera as publisher.
+
+- [ ] Inducera-published Slack app and open sign-in >> #D243
 
 ### 2. Secure local service and data core
 

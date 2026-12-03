@@ -11,6 +11,7 @@ relations:
   - depends_on: D232
   - references: D231
   - result_by: D239
+  - references_by: D243
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
