@@ -15,7 +15,7 @@ relations:
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
-SlackClient är en lokal Slack-klient för Windows. Den körs i webbläsaren och har verifierats med ett konto i AnimalOOO. Starta den på den konfigurerade datorn genom att dubbelklicka på `C:\Projects\SlackClient\Start-SlackClient.cmd` eller köra samma fil från kommandoraden.
+SlackClient är en lokal Slack-klient för Windows och har verifierats med ett konto i AnimalOOO. Den öppnas i ett eget appfönster utan webbläsarens flikar och adressfält, med egen ikon i aktivitetsfältet. Installera den en gång på den konfigurerade datorn med `C:\Projects\SlackClient\Install-SlackClient.cmd`. Starta den sedan från SlackClient i Start-menyn eller på skrivbordet. Fäst den genom att högerklicka på SlackClient i aktivitetsfältet och välja Fäst i aktivitetsfältet. Appen stängs när fönstret stängs. Kör installationen igen efter byte av Node-version eller webbläsare. `Install-SlackClient.cmd --uninstall` tar bort genvägar och startprogram men behåller inställningar och inloggning. `Start-SlackClient.cmd` startar samma app med synlig konsol för felsökning.
 
 Läsvyn samlar kanaler, DM och grupp-DM i en lista sorterad efter senaste aktivitet. Den visar avsändarnamn, meddelandeformat, citat, emoji, reaktioner, bilagor, bildförhandsvisningar och utvecklingsbara trådar. Senaste trådsvaret påverkar ordningen när det upptäcks vid uppdatering eller inläsning av historik. Okänd lässtatus visas som okänd.
 
