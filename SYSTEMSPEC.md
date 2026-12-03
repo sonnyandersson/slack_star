@@ -16,9 +16,9 @@ relations:
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
-Version 0.2 | 2026-12-02 | Produktkrav och nuläge
+Version 0.2 | 2026-12-03 | Produktkrav och nuläge
 
-Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Skrivning och full acceptans med två användare kräver separat liveverifiering.
+Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Listan och den öppna konversationen uppdateras automatiskt. Skrivrutan har formateringsknappar, och menyn vid varje meddelande har emoji-reaktioner. Reaktionerna väntar på scope och liveverifiering. Skrivning och full acceptans med två användare kräver separat liveverifiering.
 
 ## 1. Produktmål och avgränsning
 Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till kollegor i samma organisation. Original-Slack fortsätter parallellt. Ingen integration med Notifier, egna systemnotifieringar, Huddles, administration, molnserver eller central meddelandedatabas i MVP. Initialt Windows, en användare och en arbetsyta per installation; inga hårdkodade användare.
@@ -27,17 +27,25 @@ Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till k
 - F01 Primärvy: en lista med DM, MPIM och medlemskanaler, sorterad fallande på senaste meddelande eller trådsvar (inkommande eller utgående). Namn, typikon, avsändare, preview, tid och olästindikator. Inga separata primärlistor. Läsning förändrar inte positionen; nytt meddelande gör det. Lika tid sorteras stabilt på ID. Metadataändringar flyttar inte raden. Piloten söker trådaktivitet i den hämtade historiken; äldre föräldrameddelanden ingår när äldre sidor läses in.
 - F02 Filter: alla (default), olästa, uppföljning, favoriter. Filter får inte ändra underliggande sortering. Okänd lässtatus skiljs från läst.
 - F03 Läsning: visa konversationen med äldsta meddelandet överst och det senaste längst ned. Öppna vyn vid det senaste meddelandet och läs in äldre historik ovanför de redan visade meddelandena. Visa avsändare, tid och enkla Slack-format. Markera gräns för oläst när den är känd. Länkar öppnas säkert. Visa övrigt innehåll med länk till Slack.
-- F04 Skrivning: skicka text som autentiserad användare; Enter/Ctrl+Enter fastställs i UI-test, alltid tydlig Skicka-knapp. Bevara utkast vid fel/navigering. Skicka inte om automatiskt vid okänt resultat; kontrollera serverhistorik först. Visa väntar/skickat/fel.
-- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar tråden under föräldrameddelandet och visar senaste svarstid. Ett nytt trådsvar påverkar konversationens plats i sidolistan. Föräldrameddelandet ligger kvar på sin kronologiska plats i chatten.
+- F04 Skrivning: skicka text som autentiserad användare; Enter/Ctrl+Enter fastställs i UI-test, alltid tydlig Skicka-knapp. Bevara utkast vid fel/navigering. Skicka inte om automatiskt vid okänt resultat; kontrollera serverhistorik först. Visa väntar/skickat/fel. Piloten har knappar och kortkommandon för fetstil, kursiv, genomstruken text, länk, numrerad lista, punktlista, citat, kod och kodblock. De skriver Slack-mrkdwn i texten och kan ångras med Ctrl+Z. Understrykning saknas, eftersom mrkdwn-text inte har någon markering för det.
+- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar tråden under föräldrameddelandet och visar senaste svarstid. Ett nytt trådsvar påverkar konversationens plats i sidolistan. Föräldrameddelandet ligger kvar på sin kronologiska plats i chatten. En öppen tråd hämtar nya svar när den automatiska uppdateringen ser att antalet svar eller senaste svarstid har ändrats. Trådar utan svar öppnas från meddelandemenyn.
 - F06 Navigation: bakåt/framåt, separat senast öppnade, scrollposition och utkast per konversation. Markera uppföljning utan att påverka oläststatus. Lokala favoriter.
 - F07 Lässtatus: synka Slack-cursor när verifierat. Markera bara meddelanden faktiskt visade i aktiv vy; debounce cirka 5 s; skriv aldrig äldre cursor av misstag. Vid okänd status visa okänd, inte noll. Lokal uppföljning är inte samma sak som markera oläst.
 - F08 Ny DM: välj användare, öppna/starta via Slack.
 - F09 Öppna aktuell konversation eller meddelande i Slack original via verifierad URL/permalink.
-- F10 Anslutning: anslut, visa identitet/arbetsyta, senaste lyckade synk och fel; manuell uppdatering; koppla från och rensa lokal cache. Vid offline får användaren läsa cache med tydlig märkning; inga automatiska offlineutskick.
-- F11 Bilagor: piloten visar uppladdade bildförhandsvisningar samt filkort med länk till originalet. Uppladdning, reaktioner, redigering och sökning hör till senare leveranser.
+- F10 Anslutning: anslut, visa identitet/arbetsyta, senaste lyckade synk och fel; manuell uppdatering; koppla från och rensa lokal cache. Vid offline får användaren läsa cache med tydlig märkning; inga automatiska offlineutskick. Piloten uppdaterar automatiskt enligt avsnitt 3 och visar tiden för senaste lyckade listuppdatering.
+- F11 Bilagor: piloten visar uppladdade bildförhandsvisningar samt filkort med länk till originalet. Uppladdning, redigering och sökning hör till senare leveranser.
+- F12 Reaktioner: visa reaktioner med antal och markera användarens egna. Användaren lägger till eller tar bort en egen reaktion via meddelandemenyn eller genom att klicka på en befintlig reaktion. Menyn har snabbval och emojisökning. Ändringen visas direkt och återställs med felmeddelande om Slack nekar. Reaktioner kräver user scope `reactions:write` med administratörsgodkännande och följer samma konversationsgodkännande som skrivning. Utan scope visar menyn Enable reactions.
 
 ## 3. Arkitektur
 Piloten använder Node.js 26.14.0, inbyggd HTTP-server bunden till loopback, vanilla HTML/CSS/JS och Slack Web API SDK. Windows-startskriptet öppnar standardwebbläsaren. Historik och lokala tillstånd läses in på begäran och hålls i minnet. Appen finns i `C:\Projects\SlackClient` utanför Apache-dokumentroten.
+
+Webbsidan styr den automatiska uppdateringen genom att fråga den lokala servern:
+- Listan med konversationer hämtas om tre minuter efter att föregående aktivitetskontroll blev klar. Varje kontroll gör ett historikanrop per konversation, med minst 1,5 s mellan anropen. Nya konversationer kontrolleras först och därefter de senast aktiva.
+- Den öppna konversationen hämtas var 30:e sekund. Nya och ändrade meddelanden förs in och raderade tas bort. Läspositionen behålls, och vyn följer med om användaren står längst ned. Om fler än en sida nya meddelanden har tillkommit läses konversationen in på nytt.
+- Uppdateringen pausar när fönstret är dolt och körs direkt när det visas igen.
+- Vid tillfälliga fel, som nätverksfel, 429 eller ett upptaget inloggningslås, behålls senaste lyckade lista och sidan försöker igen efter en minut. Slack kontrollerar fortfarande åtkomsten vid varje läsning. Vid andra fel, till exempel utgången session eller återkallad behörighet, töms listan och medlemskapet som tidigare.
+- Bildförhandsvisningar behåller samma lokala adress mellan uppdateringar.
 
 SQLite-cache, eventuell lokal push från servern till UI och ett Windows-paket med inkluderad runtime är planerade. Val av ytterligare serverramverk görs om kommande behov motiverar det.
 
@@ -55,4 +63,6 @@ A: läst DM ligger kvar på samma position; ny kanalaktivitet hamnar i samma lis
 ## 7. Öppna beslut
 Medlemslista, direktmeddelanden, historik, uppladdade bilder och trådsvar har verifierats med ett konto. Vid en mätning tog listan och namnuppslagningen 3,4 sekunder och de första sex aktivitetskontrollerna ytterligare 11,3 sekunder. Det var en stickprovsmätning under starten, utan tvåanvändarlast.
 
-Öppna frågor gäller tvåvägsskrivning, läscursor per typ, fullständig upptäckt av aktivitet i äldre trådar, åtkomstförlust, kapacitet för flera klienter, retention och paketering/signering.
+Den automatiska uppdateringen är testad mot simulerade Slack-svar men inte mätt mot Slack. Eftersom varje listuppdatering gör ett historikanrop per konversation måste anropsbudgeten räknas om för flera klienter innan kollegor börjar använda appen.
+
+Öppna frågor gäller tvåvägsskrivning, reaktioner mot Slack, läscursor per typ, fullständig upptäckt av aktivitet i äldre trådar, åtkomstförlust, kapacitet för flera klienter, retention och paketering/signering.

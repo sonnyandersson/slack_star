@@ -17,7 +17,7 @@ relations:
 content_updated: 2026-12-01
 meta_updated: 2026-12-01
 -->
-Uppdaterad 2026-12-02. Läsdelen körs redan med ett konto i AnimalOOO. Planens kryssrutor gäller de fulla acceptanskriterierna, inklusive tvåanvändarpiloten. Införandet av den lokala läsvyn godkändes separat och ersätter inte den grinden.
+Uppdaterad 2026-12-03. Läsdelen körs redan med ett konto i AnimalOOO. Planens kryssrutor gäller de fulla acceptanskriterierna, inklusive tvåanvändarpiloten. Införandet av den lokala läsvyn godkändes separat och ersätter inte den grinden.
 
 Kompositören för meddelanden och trådsvar är byggd med stöd för minnesbaserade utkast, felstatus och explicit Skicka. Lokala tester bekräftar att sändningar begränsas till testkonversationen och att okänd leverans aldrig skickas om automatiskt. Nästa kontroll är Slack-medgivande och ett synligt test i den godkända konversationen. Bred funktion och distribution kräver fortsatt tvåanvändarverifiering.
 
@@ -49,4 +49,4 @@ Kompositören för meddelanden och trådsvar är byggd med stöd för minnesbase
 - [ ] Beslut om bredare distribution och eventuella kompletterande funktioner.
 
 ## Leveranser och grindar
-Den lokala läspiloten visar formaterad historik, trådar, filkort och bildförhandsvisningar. Den körs via `C:\Projects\SlackClient\Start-SlackClient.cmd` och håller meddelanden i minnet. Återstående leveranser omfattar verifierad tvåvägsskrivning, POC-rapport, lokal cache och Windows-paket.
+Den lokala läspiloten visar formaterad historik, trådar, filkort och bildförhandsvisningar. Listan och den öppna konversationen uppdateras automatiskt. Den körs via `C:\Projects\SlackClient\Start-SlackClient.cmd` och håller meddelanden i minnet. Formateringsknappar i skrivrutan och emoji-reaktioner i meddelandemenyn är byggda och testade mot simulerade Slack-svar. Reaktionerna kräver godkänt scope `reactions:write` och liveverifiering. Intervallen 30 s och 3 min motsvarar den föreslagna acceptansen i P1 men är inte mätta mot Slack, och kryssrutan där står kvar. Återstående leveranser omfattar verifierad tvåvägsskrivning, POC-rapport, lokal cache och Windows-paket.
