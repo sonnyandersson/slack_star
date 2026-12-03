@@ -18,7 +18,7 @@ meta_updated: 2026-12-01
 -->
 Version 0.2 | 2026-12-03 | Produktkrav och nuläge
 
-Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Listan och den öppna konversationen uppdateras automatiskt. Skrivrutan har formateringsknappar, och menyn vid varje meddelande har emoji-reaktioner. Reaktionerna väntar på scope och liveverifiering. Skrivning och full acceptans med två användare kräver separat liveverifiering.
+Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Listan och den öppna konversationen uppdateras automatiskt. Skrivrutan har formateringsknappar, och menyn vid varje meddelande har emoji-reaktioner. Reaktionerna väntar på scope och liveverifiering. Inställningar för trådvisning och personfärger sparas lokalt. Skrivning och full acceptans med två användare kräver separat liveverifiering.
 
 ## 1. Produktmål och avgränsning
 Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till kollegor i samma organisation. Original-Slack fortsätter parallellt. Ingen integration med Notifier, egna systemnotifieringar, Huddles, administration, molnserver eller central meddelandedatabas i MVP. Initialt Windows, en användare och en arbetsyta per installation; inga hårdkodade användare.
@@ -28,7 +28,12 @@ Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till k
 - F02 Filter: alla (default), olästa, uppföljning, favoriter. Filter får inte ändra underliggande sortering. Okänd lässtatus skiljs från läst.
 - F03 Läsning: visa konversationen med äldsta meddelandet överst och det senaste längst ned. Öppna vyn vid det senaste meddelandet och läs in äldre historik ovanför de redan visade meddelandena. Visa avsändare, tid och enkla Slack-format. Markera gräns för oläst när den är känd. Länkar öppnas säkert. Visa övrigt innehåll med länk till Slack.
 - F04 Skrivning: skicka text som autentiserad användare; Enter/Ctrl+Enter fastställs i UI-test, alltid tydlig Skicka-knapp. Bevara utkast vid fel/navigering. Skicka inte om automatiskt vid okänt resultat; kontrollera serverhistorik först. Visa väntar/skickat/fel. Piloten har knappar och kortkommandon för fetstil, kursiv, genomstruken text, länk, numrerad lista, punktlista, citat, kod och kodblock. De skriver Slack-mrkdwn i texten och kan ångras med Ctrl+Z. Understrykning saknas, eftersom mrkdwn-text inte har någon markering för det.
-- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar tråden under föräldrameddelandet och visar senaste svarstid. Ett nytt trådsvar påverkar konversationens plats i sidolistan. Föräldrameddelandet ligger kvar på sin kronologiska plats i chatten. En öppen tråd hämtar nya svar när den automatiska uppdateringen ser att antalet svar eller senaste svarstid har ändrats. Trådar utan svar öppnas från meddelandemenyn.
+- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar tråden under föräldrameddelandet och visar senaste svarstid. Ett nytt trådsvar påverkar konversationens plats i sidolistan. Föräldrameddelandet ligger kvar på sin kronologiska plats i chatten. En öppen tråd hämtar nya svar när den automatiska uppdateringen ser att antalet svar eller senaste svarstid har ändrats. Trådar utan svar öppnas från meddelandemenyn. Inställningen Threads styr hur trådar med svar visas:
+  - Hopfällda (standard): användaren öppnar tråden själv.
+  - Utfällda: alla svar visas.
+  - Utfällda med de två senaste svaren: en knapp visar de tidigare svaren. Läget hämtar upp till tio sidor svar för att hitta de senaste.
+
+  I de utfällda lägena hämtas svaren först när tråden närmar sig synfältet, och svarsrutan ligger bakom knappen Reply om inget utkast finns. En tråd som användaren själv stänger öppnas inte igen av den automatiska uppdateringen. Ett ändrat läge gäller direkt i den öppna konversationen.
 - F06 Navigation: bakåt/framåt, separat senast öppnade, scrollposition och utkast per konversation. Markera uppföljning utan att påverka oläststatus. Lokala favoriter.
 - F07 Lässtatus: synka Slack-cursor när verifierat. Markera bara meddelanden faktiskt visade i aktiv vy; debounce cirka 5 s; skriv aldrig äldre cursor av misstag. Vid okänd status visa okänd, inte noll. Lokal uppföljning är inte samma sak som markera oläst.
 - F08 Ny DM: välj användare, öppna/starta via Slack.
@@ -36,9 +41,14 @@ Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till k
 - F10 Anslutning: anslut, visa identitet/arbetsyta, senaste lyckade synk och fel; manuell uppdatering; koppla från och rensa lokal cache. Vid offline får användaren läsa cache med tydlig märkning; inga automatiska offlineutskick. Piloten uppdaterar automatiskt enligt avsnitt 3 och visar tiden för senaste lyckade listuppdatering.
 - F11 Bilagor: piloten visar uppladdade bildförhandsvisningar samt filkort med länk till originalet. Uppladdning, redigering och sökning hör till senare leveranser.
 - F12 Reaktioner: visa reaktioner med antal och markera användarens egna. Användaren lägger till eller tar bort en egen reaktion via meddelandemenyn eller genom att klicka på en befintlig reaktion. Menyn har snabbval och emojisökning. Ändringen visas direkt och återställs med felmeddelande om Slack nekar. Reaktioner kräver user scope `reactions:write` med administratörsgodkännande och följer samma konversationsgodkännande som skrivning. Utan scope visar menyn Enable reactions.
+- F13 Personfärger: varje person har en färg som används på initialer, avsändarnamn och DM-rad i hela appen. Inställningen Person colors väljer källan:
+  - Slack (standard): Slacks medlemsfärg när personen har en, annars appens palett.
+  - App: appens palett för alla.
+
+  Appens palett har tolv färger. Färgen räknas fram från användar-ID och är därför densamma vid varje start. Användaren väljer en egen färg genom att klicka på personens initialer. En egen färg går före källan och kan återställas per person eller för alla. Färgen blandas så att text och initialer går att läsa. Slack-färgen kommer från samma `users.info`-anrop som namnen och kräver inget nytt scope.
 
 ## 3. Arkitektur
-Piloten använder Node.js 26.14.0, inbyggd HTTP-server bunden till loopback, vanilla HTML/CSS/JS och Slack Web API SDK. Windows-startskriptet öppnar standardwebbläsaren. Historik och lokala tillstånd läses in på begäran och hålls i minnet. Appen finns i `C:\Projects\SlackClient` utanför Apache-dokumentroten.
+Piloten använder Node.js 26.14.0, inbyggd HTTP-server bunden till loopback, vanilla HTML/CSS/JS och Slack Web API SDK. Windows-startskriptet öppnar standardwebbläsaren. Historik och lokala tillstånd läses in på begäran och hålls i minnet. Undantaget är användarens inställningar: trådläge, färgkälla och egna personfärger. De sparas i `%LOCALAPPDATA%\SlackClient\pilot\settings.json`, eftersom webbläsarens lagring inte följer med när porten byts vid varje start. Filen skrivs hel via en temporär fil. Om filen saknas eller är skadad används standardvärden. Ändringar går via ett lokalt API som kräver session och samma ursprung och som bara tar emot kända värden. Appen finns i `C:\Projects\SlackClient` utanför Apache-dokumentroten.
 
 Webbsidan styr den automatiska uppdateringen genom att fråga den lokala servern:
 - Listan med konversationer hämtas om tre minuter efter att föregående aktivitetskontroll blev klar. Varje kontroll gör ett historikanrop per konversation, med minst 1,5 s mellan anropen. Nya konversationer kontrolleras först och därefter de senast aktiva.
@@ -50,7 +60,7 @@ Webbsidan styr den automatiska uppdateringen genom att fråga den lokala servern
 SQLite-cache, eventuell lokal push från servern till UI och ett Windows-paket med inkluderad runtime är planerade. Val av ytterligare serverramverk görs om kommande behov motiverar det.
 
 ## 4. Datamodell
-Nyckla på workspace_id + user_id och Slack-ID. Conversation: id, type, title, is_member, last_activity_ts, preview, last_read_ts nullable, unread_count nullable, last_synced_at, sync_state. Message: conversation_id, ts (sträng, bevara precision), thread_ts, author_id, text, edited_ts, cached_at. LocalState: conversation_id, follow_up, favorite, last_opened_at, draft, scroll_anchor. UserCache: id, display_name, avatar. SyncState: cursor, last_success, next_due, backoff. Token lagras aldrig i SQLite.
+Nyckla på workspace_id + user_id och Slack-ID. Conversation: id, type, title, is_member, last_activity_ts, preview, last_read_ts nullable, unread_count nullable, last_synced_at, sync_state. Message: conversation_id, ts (sträng, bevara precision), thread_ts, author_id, text, edited_ts, cached_at. LocalState: conversation_id, follow_up, favorite, last_opened_at, draft, scroll_anchor. UserCache: id, display_name, avatar, color. Settings: thread_mode, color_source, person_colors per user_id. SyncState: cursor, last_success, next_due, backoff. Token lagras aldrig i SQLite.
 SQLite är cache, inte arkiv. Första förslag: högst 100 senaste meddelanden per konversation och 7 dagars retention för meddelandecache, äldre historik on demand; verifiera organisatoriska krav. Bevara inte raderade meddelanden avsiktligt; periodisk kontroll av medlemskap och cache, rensa vid åtkomstförlust. Förlust kan upptäckas först nästa synk, vilket ska dokumenteras. Separera lokala utkast från cache.
 
 ## 5. Säkerhet och distribution
@@ -64,5 +74,7 @@ A: läst DM ligger kvar på samma position; ny kanalaktivitet hamnar i samma lis
 Medlemslista, direktmeddelanden, historik, uppladdade bilder och trådsvar har verifierats med ett konto. Vid en mätning tog listan och namnuppslagningen 3,4 sekunder och de första sex aktivitetskontrollerna ytterligare 11,3 sekunder. Det var en stickprovsmätning under starten, utan tvåanvändarlast.
 
 Den automatiska uppdateringen är testad mot simulerade Slack-svar men inte mätt mot Slack. Eftersom varje listuppdatering gör ett historikanrop per konversation måste anropsbudgeten räknas om för flera klienter innan kollegor börjar använda appen.
+
+Trådlägen och personfärger är testade med enhetstester och i webbläsaren mot simulerade Slack-svar. Det är inte kontrollerat hur många medlemmar som har en färg i `users.info` eller hur många anrop de utfällda lägena gör i kanaler med många trådar.
 
 Öppna frågor gäller tvåvägsskrivning, reaktioner mot Slack, läscursor per typ, fullständig upptäckt av aktivitet i äldre trådar, åtkomstförlust, kapacitet för flera klienter, retention och paketering/signering.
