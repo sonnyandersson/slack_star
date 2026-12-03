@@ -18,7 +18,7 @@ meta_updated: 2026-12-01
 -->
 Version 0.2 | 2026-12-03 | Produktkrav och nuläge
 
-Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Listan och den öppna konversationen uppdateras automatiskt. Skrivrutan har formateringsknappar, och menyn vid varje meddelande har emoji-reaktioner. Reaktionerna väntar på scope och liveverifiering. Inställningar för trådvisning och personfärger sparas lokalt. Skrivning och full acceptans med två användare kräver separat liveverifiering.
+Läspiloten körs lokalt på Windows med ett verifierat Slack-konto. Gemensam aktivitetslista, paginerad historik, expanderbara trådar, namn, meddelandeformat och bilagor med bildförhandsvisning finns. Listan och den öppna konversationen uppdateras automatiskt. Skrivrutan har formateringsknappar, och menyn vid varje meddelande har emoji-reaktioner. Reaktionerna väntar på scope och liveverifiering. Inställningar för trådvisning, trådposition och personfärger sparas lokalt. Skrivning och full acceptans med två användare kräver separat liveverifiering.
 
 ## 1. Produktmål och avgränsning
 Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till kollegor i samma organisation. Original-Slack fortsätter parallellt. Ingen integration med Notifier, egna systemnotifieringar, Huddles, administration, molnserver eller central meddelandedatabas i MVP. Initialt Windows, en användare och en arbetsyta per installation; inga hårdkodade användare.
@@ -28,12 +28,18 @@ Personlig arbetsvy för kommunikation med Slack som master. Distribuerbar till k
 - F02 Filter: alla (default), olästa, uppföljning, favoriter. Filter får inte ändra underliggande sortering. Okänd lässtatus skiljs från läst.
 - F03 Läsning: visa konversationen med äldsta meddelandet överst och det senaste längst ned. Öppna vyn vid det senaste meddelandet och läs in äldre historik ovanför de redan visade meddelandena. Visa avsändare, tid och enkla Slack-format. Markera gräns för oläst när den är känd. Länkar öppnas säkert. Visa övrigt innehåll med länk till Slack.
 - F04 Skrivning: skicka text som autentiserad användare; Enter/Ctrl+Enter fastställs i UI-test, alltid tydlig Skicka-knapp. Bevara utkast vid fel/navigering. Skicka inte om automatiskt vid okänt resultat; kontrollera serverhistorik först. Visa väntar/skickat/fel. Piloten har knappar och kortkommandon för fetstil, kursiv, genomstruken text, länk, numrerad lista, punktlista, citat, kod och kodblock. De skriver Slack-mrkdwn i texten och kan ångras med Ctrl+Z. Understrykning saknas, eftersom mrkdwn-text inte har någon markering för det.
-- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar tråden under föräldrameddelandet och visar senaste svarstid. Ett nytt trådsvar påverkar konversationens plats i sidolistan. Föräldrameddelandet ligger kvar på sin kronologiska plats i chatten. En öppen tråd hämtar nya svar när den automatiska uppdateringen ser att antalet svar eller senaste svarstid har ändrats. Trådar utan svar öppnas från meddelandemenyn. Inställningen Threads styr hur trådar med svar visas:
+- F05 Trådar: läs och svara via `thread_ts`. Piloten öppnar tråden under föräldrameddelandet och visar senaste svarstid. Ett nytt trådsvar påverkar konversationens plats i sidolistan. Som standard ligger föräldrameddelandet kvar på sin kronologiska plats i chatten. En öppen tråd hämtar nya svar när den automatiska uppdateringen ser att antalet svar eller senaste svarstid har ändrats. Trådar utan svar öppnas från meddelandemenyn. Inställningen Threads styr hur trådar med svar visas:
   - Hopfällda (standard): användaren öppnar tråden själv.
   - Utfällda: alla svar visas.
   - Utfällda med de två senaste svaren: en knapp visar de tidigare svaren. Läget hämtar upp till tio sidor svar för att hitta de senaste.
 
   I de utfällda lägena hämtas svaren först när tråden närmar sig synfältet, och svarsrutan ligger bakom knappen Reply om inget utkast finns. En tråd som användaren själv stänger öppnas inte igen av den automatiska uppdateringen. Ett ändrat läge gäller direkt i den öppna konversationen.
+
+  Inställningen Thread position styr var en tråd med svar ligger i chatten:
+  - Vid första meddelandet (standard): föräldrameddelandet ligger på sin egen tid.
+  - Vid senaste svaret: tråden placeras efter tiden för sitt senaste svar, så att det nyaste meddelandet hamnar sist. Tråden visas utfälld med alla svar, oavsett inställningen Threads, och hämtar upp till tio sidor svar.
+
+  När en tråd flyttas behålls läspositionen: står användaren längst ned följer vyn med, annars står de synliga meddelandena still. Ett svar som användaren skickar i en tråd hålls kvar i synfältet när tråden flyttas sist. I en kort konversation kan vyn ändå förskjutas något, eftersom det saknas innehåll att rulla.
 - F06 Navigation: bakåt/framåt, separat senast öppnade, scrollposition och utkast per konversation. Markera uppföljning utan att påverka oläststatus. Lokala favoriter.
 - F07 Lässtatus: synka Slack-cursor när verifierat. Markera bara meddelanden faktiskt visade i aktiv vy; debounce cirka 5 s; skriv aldrig äldre cursor av misstag. Vid okänd status visa okänd, inte noll. Lokal uppföljning är inte samma sak som markera oläst.
 - F08 Ny DM: välj användare, öppna/starta via Slack.
@@ -79,6 +85,6 @@ Medlemslista, direktmeddelanden, historik, uppladdade bilder och trådsvar har v
 
 Den automatiska uppdateringen är testad mot simulerade Slack-svar men inte mätt mot Slack. Eftersom varje listuppdatering gör ett historikanrop per konversation måste anropsbudgeten räknas om för flera klienter innan kollegor börjar använda appen.
 
-Trådlägen och personfärger är testade med enhetstester och i webbläsaren mot simulerade Slack-svar. Det är inte kontrollerat hur många medlemmar som har en färg i `users.info` eller hur många anrop de utfällda lägena gör i kanaler med många trådar.
+Trådlägen, trådposition och personfärger är testade med enhetstester och i webbläsaren mot simulerade Slack-svar. Det är inte kontrollerat hur många medlemmar som har en färg i `users.info` eller hur många anrop de utfällda lägena gör i kanaler med många trådar.
 
 Öppna frågor gäller tvåvägsskrivning, reaktioner mot Slack, läscursor per typ, fullständig upptäckt av aktivitet i äldre trådar, åtkomstförlust, kapacitet för flera klienter, retention och paketering/signering.
