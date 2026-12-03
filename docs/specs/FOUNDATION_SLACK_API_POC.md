@@ -19,7 +19,7 @@ meta_updated: 2026-12-02
 
 ## Summary
 
-The SlackClient foundation and browser reader run outside the Apache document root with OAuth PKCE and Windows-protected credentials. The read grant has been verified with one account, including message history, threads, profile names and image previews. A composer with a single configured test destination prepares the first sending check. The two-user pilot remains open. This is a Zone 2 child spec.
+The SlackClient foundation and browser reader run outside the Apache document root with OAuth PKCE and Windows-protected credentials. The read grant has been verified with one account, including message history, threads, profile names and image previews. The owner confirmed a self-DM send and opted in to sending across conversations on the existing installation. The two-user pilot remains open. This is a Zone 2 child spec.
 
 ## Context and sources
 
@@ -60,9 +60,9 @@ The SlackClient foundation and browser reader run outside the Apache document ro
 
 ## Scope
 
-The foundation includes local tooling, OAuth and credentials, redacted diagnostics and the loopback browser reader. It lists and filters conversations, sorts loaded thread activity, renders formatted history and attachments, and keeps message content in memory. The writing pilot adds in-memory drafts and explicit message and thread sends against a locally configured fixture after Slack grants `chat:write`.
+The foundation includes local tooling, OAuth and credentials, redacted diagnostics and the loopback browser reader. It lists and filters conversations, sorts loaded thread activity, renders formatted history and attachments, and keeps message content in memory. The composer uses in-memory drafts and explicit sends. The owner's installation uses the previously granted `chat:write` scope and a local opt-in for accessible conversations. The diagnostic send commands still target the configured fixture.
 
-The product-wide cache, background synchronization, read-cursor writes from the browser and Windows packaging remain later work. Live diagnostic sends and browser sending are limited to approved test fixtures.
+The product-wide cache, background synchronization, read-cursor writes from the browser and Windows packaging remain later work. Live diagnostic sends are limited to approved test fixtures.
 
 ## Planned files and code anchors
 

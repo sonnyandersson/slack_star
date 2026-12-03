@@ -28,6 +28,6 @@ En gemensam kronologisk lista över DM, grupp-DM och medlemskanaler. Lässtatus 
 - [Byggplan och verifiering](BUILD_PLAN.md)
 
 ## Nästa steg
-Kompositören för meddelanden och trådsvar är byggd och testad med fiktiva svar. Nästa del är att verifiera ett riktigt utskick i en uttryckligen godkänd testkonversation. Det kräver Slack-behörigheten `chat:write` och nytt medgivande. Tvåanvändartest och paketering för kollegor återstår.
+Det första utskicket i den egna DM-konversationen har fungerat. Den konfigurerade installationen kan nu skriva meddelanden och svara i trådar där Slack ger kontot skrivrätt. Andra installationer börjar i läsläge. Tvåanvändartest och paketering för kollegor återstår.
 
 Appkoden finns i `C:\Projects\SlackClient` utanför Apache-dokumentroten. Anslutning görs individuellt via Slack. Windows skyddar inloggningen lokalt med DPAPI. Håll `slackclient.local.json` och lokala data utanför Git och delade installationer.

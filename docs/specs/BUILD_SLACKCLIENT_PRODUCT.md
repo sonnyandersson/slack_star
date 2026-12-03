@@ -18,7 +18,7 @@ meta_updated: 2026-12-01
 
 ## Summary
 
-Build SlackClient as a secure local Windows application in phased, independently verifiable slices. This is a reference-driven Zone 3 umbrella. The local browser reader works with one account and includes activity sorting, formatted messages, threads and attachments. A fixture-specific writing pilot is the next source of evidence for the two-user live acceptance gate.
+Build SlackClient as a secure local Windows application in phased, independently verifiable slices. This is a reference-driven Zone 3 umbrella. The local browser reader works with one account and includes activity sorting, formatted messages, threads and attachments. After the owner confirmed sending in a self-DM, the owner requested sending across their accessible conversations on this installation. The two-user acceptance gate remains open for rollout.
 
 ## Context and sources
 
@@ -43,7 +43,7 @@ Build SlackClient as a secure local Windows application in phased, independently
 | Product code location | `C:\Projects\SlackClient`, in a separate repository outside the Apache document root | Required by the security rules; prevents source, tokens, and runtime data from being served by XAMPP. |
 | Runtime and package tooling | Pin Node.js 26 LTS and npm with a committed lockfile | Uses the current supported LTS line and produces reproducible dependency resolution. |
 | Slack authentication | User-scoped OAuth with PKCE S256 and an exact localhost callback; no embedded client secret or bot scopes | Matches Slack's public desktop-client contract and the system security model. |
-| Delivery order | Use the available reader and introduce writing in expressly approved pilot conversations. Complete the two-user pilot before opening sending to ordinary conversations or distributing widely. | The owner requested a usable reader first and preparation for writing after it was verified. |
+| Delivery order | Start with reading and a fixture-specific send. Enable sending across conversations on the owner's existing installation, subject to Slack's posting rules. Complete the two-user pilot before rollout to colleagues. | The owner confirmed the self-DM send and requested broader use on this installation. |
 | Application shape | The pilot uses Node.js HTTP on loopback, the Slack Web API SDK, vanilla browser UI and in-memory state. | The service boundary lets the full product add the SQLite cache and local synchronization described in D235. |
 | Failure semantics | Unknown read/send state remains explicit; no automatic resend after an ambiguous result | Prevents false read indicators and duplicate messages. |
 

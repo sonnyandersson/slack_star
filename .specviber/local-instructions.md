@@ -23,7 +23,7 @@ This repository contains the project documentation. Start the separate applicati
 ## Project rules
 
 - Keep tokens out of the repository and shared installation files. Keep application code, credentials, and runtime data outside the Apache document root.
-- Obtain workspace administrator approval for the test app and any added scopes. Keep pilot writes in explicitly approved test conversations. Verify the two-user Slack API and integration checks before general messaging and distribution.
+- Obtain workspace administrator approval for the test app and any added scopes. Keep live diagnostics in explicitly approved test conversations. The owner authorized composer use across accessible conversations on their installation. Keep Slack posting rules in force and verify the two-user integration checks before rollout to colleagues.
 
 ## Language
 
