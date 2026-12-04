@@ -19,7 +19,7 @@ meta_updated: 2026-12-03
 
 ## Summary
 
-Build SlackClient as a secure local Windows application in phased, independently verifiable slices. This is a reference-driven Zone 3 umbrella. The local browser reader works with one account and includes activity sorting, formatted messages, threads and attachments. After the owner confirmed sending in a self-DM, the owner requested sending across their accessible conversations on this installation. The two-user acceptance gate remains open for rollout.
+Build SlackClient as a secure local Windows application in phased, independently verifiable slices. This is a reference-driven Zone 3 umbrella. The local browser reader works with one account and includes activity sorting, formatted messages, threads and attachments. After the owner confirmed sending in a self-DM, the owner requested sending across their accessible conversations on this installation. Colleagues in AnimalOOO may use the app, including sending, without a prior two-user check (owner decision 2026-12-04).
 
 ## Context and sources
 
@@ -44,8 +44,8 @@ Build SlackClient as a secure local Windows application in phased, independently
 | Product code location | `C:\Projects\SlackClient`, in a separate repository outside the Apache document root | Required by the security rules; prevents source, tokens, and runtime data from being served by XAMPP. |
 | Runtime and package tooling | Pin Node.js 26 LTS and npm with a committed lockfile | Uses the current supported LTS line and produces reproducible dependency resolution. |
 | Slack authentication | User-scoped OAuth with PKCE S256 and an exact localhost callback; no embedded client secret or bot scopes | Matches Slack's public desktop-client contract and the system security model. |
-| Publisher and sign-in | Inducera AB (inducera.eu) builds and publishes SlackClient. The first users are colleagues in the pilot workspace, which has no other role in the product. Each user signs in with their own Slack consent; no per-user configuration. The Slack app stays an internal app in the AnimalOOO workspace, with Inducera AB as developer; everyone who signs in can read and write (D243). | Owner decisions 2026-12-03 and 2026-12-04. The pilot's pinned identity was set up for one account and does not scale to colleagues. Slack throttles distributed apps that are not listed in the Marketplace, while internal apps keep normal limits. |
-| Delivery order | Start with reading and a fixture-specific send. Enable sending across conversations on the owner's existing installation, subject to Slack's posting rules. Complete the two-user pilot before rollout to colleagues. | The owner confirmed the self-DM send and requested broader use on this installation. |
+| Publisher and sign-in | Inducera AB (inducera.eu) builds SlackClient and holds the copyright of its code. The users are colleagues in the AnimalOOO workspace. Each user signs in with their own Slack consent; no per-user configuration. The Slack app stays an internal app in AnimalOOO and does not name Inducera; everyone who signs in can read and write (D243). | Owner decisions 2026-12-03 and 2026-12-04. The pilot's pinned identity was set up for one account and does not scale to colleagues. Slack throttles distributed apps that are not listed in the Marketplace, while internal apps keep normal limits. |
+| Delivery order | Start with reading and a fixture-specific send. Enable sending across conversations on the owner's existing installation, subject to Slack's posting rules. Colleagues may start using the app as soon as open sign-in (D243) is delivered; the two-user pilot remains a test, not a rollout gate. | The owner confirmed the self-DM send, requested broader use, and on 2026-12-04 removed the two-user rollout gate. |
 | Application shape | The pilot uses Node.js HTTP on loopback, the Slack Web API SDK, vanilla browser UI and in-memory state. | The service boundary lets the full product add the SQLite cache and local synchronization described in D235. |
 | Failure semantics | Unknown read/send state remains explicit; no automatic resend after an ambiguous result | Prevents false read indicators and duplicate messages. |
 
@@ -66,10 +66,10 @@ Build SlackClient as a secure local Windows application in phased, independently
 ## Dependency graph
 
 ```text
-Inducera-published app and open sign-in
+Open sign-in in AnimalOOO
               |
               v
-Foundation and API proof of concept (two-user live gate)
+Foundation and API proof of concept (two-user live test)
               |
               v
 Secure local service and data core
@@ -96,13 +96,13 @@ The early read-only UI is tracked under phase 1. It reuses the established OAuth
 
 - [~] **Write and carry out the foundation and API proof-of-concept child spec** >> #D239
 
-### 1a. Inducera-published app and open sign-in
+### 1a. Open sign-in in AnimalOOO
 
 **Dependencies:** none to start; the phase 1 two-user live pilot depends on this phase, because users A and B must be able to sign in without per-user configuration.
 
-**Scope:** update the existing internal AnimalOOO Slack app with Inducera AB as developer, replace the pilot's pinned workspace/user identity with the identity Slack returns at sign-in, keep sending behind the two-user gate, add sign-out, ship the public client ID with the app, and align the public documentation and repository ownership with Inducera as publisher.
+**Scope:** update the existing internal AnimalOOO Slack app's manifest, replace the pilot's pinned workspace/user identity with the identity Slack returns at sign-in, open sending to everyone who signs in, add sign-out, ship the public client ID with the app, and publish the code privately with Inducera AB as copyright holder.
 
-- [ ] Inducera-published Slack app and open sign-in >> #D243
+- [ ] Open sign-in for SlackClient in AnimalOOO >> #D243
 
 ### 2. Secure local service and data core
 

@@ -116,7 +116,7 @@ The product-wide cache, background synchronization, read-cursor writes from the 
 
 - [ ] @user **Obtain administrator approval and identify two Slack test users**
 
-  Since 2026-12-04 the app stays an internal app in AnimalOOO with Inducera AB as developer (D243). A workspace owner approves its scope update once only if the workspace requires app approval. Identify users A/B and a dedicated test DM/channel, and record them and any approval in a comment without posting credentials.
+  Since 2026-12-04 the app stays an internal app in AnimalOOO (D243). A workspace owner approves its scope update once only if the workspace requires app approval. Identify users A/B and a dedicated test DM/channel, and record them and any approval in a comment without posting credentials.
 
 - [ ] @user **Provide the organizational local-retention requirement**
 
